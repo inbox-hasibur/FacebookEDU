@@ -8,8 +8,8 @@ All notable incremental changes across sprints are tracked in this file.
 - **Soroban Kids Quiz Mode & Video Tab:** Difficulty levels (`Easy 1–9`, `Medium 10–99`, `Pro 100–999`) with live score & streak counter, plus a responsive `youtube-nocookie.com` video lesson playlist powered by database modules.
 - **Session Authentication (`includes/auth.php`, `login.php`, `logout.php`):** Role-based Student & Admin login with `password_hash()` / `password_verify()`, session regeneration, and CSRF protection.
 - **Student Classroom Portal (`portal.php`):** Displays approved batches, 1-click Daily Zoom Live Class link, Batch WhatsApp Group button, course completion progress bar (`lesson_progress` table), and module-by-module YouTube video classroom.
-- **Teacher Admin Dashboard (`admin.php`):** Overview metrics, 1-click admission Approve/Reject with automatic student account generation and WhatsApp credential share button, live Zoom/WhatsApp batch link editor, module & recorded YouTube lesson creator, and course fee updater.
-- Updated `database/schema.sql` with `lesson_progress`, enrollment `user_id` linking, sample Zoom/WhatsApp/YouTube data, and seeded Admin & Student demo accounts.
+- **Teacher Admin Dashboard (`admin.php`):** Overview metrics, 1-click admission Approve/Reject with automatic student account generation and WhatsApp credential share button, live Zoom/WhatsApp batch link editor, new batch creator, module & recorded YouTube lesson creator, course fee updater, and admin password change form.
+- **InfinityFree Launch Readiness:** Real bcrypt password hashes in `database/schema.sql`, optional `FTP_SERVER_DIR` support in `.github/workflows/deploy.yml`, and domain-specific guide in `DEPLOY_INFINITYFREE.md` for `facebookedu.page.gd`.
 
 ---
 

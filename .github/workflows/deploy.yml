@@ -20,7 +20,8 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: /htdocs/
+          server-dir: ${{ secrets.FTP_SERVER_DIR || '/htdocs/' }}
+          timeout: 60000
           exclude: |
             **/.git*
             **/.git*/**

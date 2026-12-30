@@ -31,4 +31,5 @@
 - [x] Student Classroom Portal (`portal.php`): enrolled batches, 1-click Today's Live Zoom Link, Batch WhatsApp Group link
 - [x] Module-by-module recorded video classroom player (Unlisted YouTube embeds) with per-lesson completion tracking (`lesson_progress`)
 - [x] Teacher Admin Dashboard (`admin.php`): approve/reject pending admissions with automatic student portal account creation & WhatsApp login share
-- [x] Admin management for Batches (update daily Zoom & WhatsApp links), Modules, Recorded YouTube Lesson URLs, and Course Fees
+- [x] Admin management for Batches (create new batch & update daily Zoom/WhatsApp links), Modules, Recorded YouTube Lesson URLs, Course Fees, and Admin Password Change
+- [x] InfinityFree deployment hardening (`facebookedu.page.gd` guide, real MySQL bcrypt seed hashes, configurable `FTP_SERVER_DIR`)

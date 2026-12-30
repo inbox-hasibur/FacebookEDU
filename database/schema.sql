@@ -117,8 +117,8 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- Student: phone 01711111111 / password student123
 -- ============================================================================
 INSERT INTO users (id, name, phone, email, password_hash, role) VALUES
-(1, 'Lead Educator (Admin)', '01700000000', 'admin@facebookedu.example', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin'),
-(2, 'আরিয়ান আহমেদ (Demo Student)', '01711111111', 'student@facebookedu.example', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'student');
+(1, 'Lead Educator (Admin)', '01700000000', 'admin@facebookedu.example', '$2y$10$10HXTavYnfFRREB5m1Nkn.LJv3U.8lwSghGC92tRlCLScVxw/5e9y', 'admin'),
+(2, 'আরিয়ান আহমেদ (Demo Student)', '01711111111', 'student@facebookedu.example', '$2y$10$YWpABUs9MPkvLwN/TDSkk.PaeAQy1wj11EzZvAkU5Jb84NHEmChqS', 'student');
 
 -- ============================================================================
 -- Seed Courses, Modules, Lessons, Active Batches & Sample Enrollment

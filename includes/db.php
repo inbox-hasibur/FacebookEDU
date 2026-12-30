@@ -266,6 +266,24 @@ function db_update_course_fee(int $courseId, int $feeBdt, string $durationBn): v
         ->execute([':f' => max(0, $feeBdt), ':d' => $durationBn, ':id' => $courseId]);
 }
 
+function db_create_batch(int $courseId, string $nameBn, string $scheduleBn, string $startDate, int $maxSeats, ?string $zoom, ?string $wa): void
+{
+    fbedu_db()->prepare(
+        'INSERT INTO batches (course_id, name_bn, name_en, schedule_bn, schedule_en, start_date, max_seats, zoom_link, whatsapp_link, is_open)
+         VALUES (:c, :nb, :ne, :sb, :se, :sd, :ms, :z, :w, 1)'
+    )->execute([
+        ':c' => $courseId, ':nb' => $nameBn, ':ne' => $nameBn,
+        ':sb' => $scheduleBn, ':se' => $scheduleBn, ':sd' => $startDate,
+        ':ms' => max(1, $maxSeats), ':z' => $zoom ?: null, ':w' => $wa ?: null,
+    ]);
+}
+
+function db_change_password(int $userId, string $newPassword): void
+{
+    fbedu_db()->prepare('UPDATE users SET password_hash = :h WHERE id = :id')
+        ->execute([':h' => password_hash($newPassword, PASSWORD_DEFAULT), ':id' => $userId]);
+}
+
 /* ---------- Utility: YouTube URL -> Privacy-Enhanced Embed URL ---------- */
 function youtube_embed_url(?string $url): ?string
 {

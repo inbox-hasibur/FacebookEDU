@@ -64,6 +64,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['admin_flash'] = ['type' => 'ok', 'msg' => 'নতুন ভিডিও লেসন যুক্ত হয়েছে!'];
             }
             $tab = 'videos';
+        } elseif ($act === 'create_batch') {
+            $cid = (int) ($_POST['course_id'] ?? 0);
+            $nb  = trim((string) ($_POST['name_bn'] ?? ''));
+            $sb  = trim((string) ($_POST['schedule_bn'] ?? ''));
+            if ($cid > 0 && $nb !== '' && $sb !== '') {
+                db_create_batch(
+                    $cid,
+                    $nb,
+                    $sb,
+                    trim((string) ($_POST['start_date'] ?? 'শীঘ্রই')),
+                    (int) ($_POST['max_seats'] ?? 15),
+                    trim((string) ($_POST['zoom_link'] ?? '')),
+                    trim((string) ($_POST['whatsapp_link'] ?? ''))
+                );
+                $_SESSION['admin_flash'] = ['type' => 'ok', 'msg' => 'নতুন ব্যাচ তৈরি হয়েছে!'];
+            }
+            $tab = 'batches';
         } elseif ($act === 'update_course') {
             db_update_course_fee(
                 (int) ($_POST['course_id'] ?? 0),
@@ -71,6 +88,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 trim((string) ($_POST['duration_bn'] ?? ''))
             );
             $_SESSION['admin_flash'] = ['type' => 'ok', 'msg' => 'কোর্সের ফি ও মেয়াদ আপডেট হয়েছে!'];
+            $tab = 'courses';
+        } elseif ($act === 'change_password') {
+            $newPass = trim((string) ($_POST['new_password'] ?? ''));
+            if (strlen($newPass) < 6) {
+                $_SESSION['admin_flash'] = ['type' => 'err', 'msg' => 'নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।'];
+            } else {
+                db_change_password((int) $admin['id'], $newPass);
+                $_SESSION['admin_flash'] = ['type' => 'ok', 'msg' => 'আপনার অ্যাডমিন পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে!'];
+            }
             $tab = 'courses';
         }
     }
@@ -197,6 +223,43 @@ require __DIR__ . '/includes/header.php';
         <!-- ==================== TAB 2: BATCHES (ZOOM & WHATSAPP LINKS) ==================== -->
         <?php elseif ($tab === 'batches'): ?>
             <div class="admin-list">
+                <form method="post" action="admin.php?tab=batches" class="card" style="gap:0.75rem;">
+                    <input type="hidden" name="csrf_token" value="<?= e($csrf) ?>">
+                    <input type="hidden" name="action" value="create_batch">
+                    <h3>+ নতুন ব্যাচ চালু করুন</h3>
+                    <div class="grid-3">
+                        <label class="fld">
+                            <span>কোর্স</span>
+                            <select name="course_id" required>
+                                <?php foreach ($courses as $c): ?>
+                                    <option value="<?= (int) $c['id'] ?>"><?= e($c['title_bn']) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </label>
+                        <label class="fld">
+                            <span>ব্যাচের নাম</span>
+                            <input type="text" name="name_bn" required placeholder="যেমন: হ্যান্ডরাইটিং ব্যাচ #১৪">
+                        </label>
+                        <label class="fld">
+                            <span>সময়সূচি</span>
+                            <input type="text" name="schedule_bn" required placeholder="শনি – বুধ · সন্ধ্যা ৭টা">
+                        </label>
+                        <label class="fld">
+                            <span>শুরুর তারিখ</span>
+                            <input type="text" name="start_date" value="আগামী সোমবার">
+                        </label>
+                        <label class="fld">
+                            <span>মোট সিট</span>
+                            <input type="number" name="max_seats" value="15" min="1" max="200">
+                        </label>
+                        <label class="fld">
+                            <span>Zoom Link (ঐচ্ছিক)</span>
+                            <input type="url" name="zoom_link" placeholder="https://zoom.us/j/...">
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-dark btn-sm" style="align-self:start;">ব্যাচ তৈরি করুন</button>
+                </form>
+
                 <?php foreach ($batches as $b): ?>
                     <form method="post" action="admin.php?tab=batches" class="card" style="gap:0.75rem;">
                         <input type="hidden" name="csrf_token" value="<?= e($csrf) ?>">
@@ -312,7 +375,7 @@ require __DIR__ . '/includes/header.php';
                 </div>
             </div>
 
-        <!-- ==================== TAB 4: COURSES FEE & DURATION ==================== -->
+        <!-- ==================== TAB 4: COURSES FEE & SECURITY ==================== -->
         <?php elseif ($tab === 'courses'): ?>
             <div class="admin-list">
                 <?php foreach ($courses as $c): ?>
@@ -337,6 +400,18 @@ require __DIR__ . '/includes/header.php';
                         <button type="submit" class="btn btn-dark btn-sm" style="align-self:start;">আপডেট করুন</button>
                     </form>
                 <?php endforeach; ?>
+
+                <form method="post" action="admin.php?tab=courses" class="card" style="gap:0.75rem;">
+                    <input type="hidden" name="csrf_token" value="<?= e($csrf) ?>">
+                    <input type="hidden" name="action" value="change_password">
+                    <h3>🔐 অ্যাডমিন পাসওয়ার্ড পরিবর্তন করুন</h3>
+                    <p style="font-size:0.86rem;">লাইভে যাওয়ার পর ডিফল্ট <code>admin123</code> পাসওয়ার্ড পরিবর্তন করে নিজের নিরাপদ পাসওয়ার্ড সেট করুন।</p>
+                    <label class="fld" style="max-width:340px;">
+                        <span>নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</span>
+                        <input type="password" name="new_password" minlength="6" required placeholder="নতুন পাসওয়ার্ড লিখুন">
+                    </label>
+                    <button type="submit" class="btn btn-wa btn-sm" style="align-self:start;">পাসওয়ার্ড আপডেট করুন</button>
+                </form>
             </div>
         <?php endif; ?>
     </div>
