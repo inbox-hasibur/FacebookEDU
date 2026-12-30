@@ -55,17 +55,22 @@ FacebookEDU/
 │   └── changelog.md              # Incremental release history
 ├── includes/
 │   ├── db.php                    # Dual-mode PDO (MySQL prod / SQLite local)
+│   ├── auth.php                  # Session auth & role guards (student/admin)
 │   ├── i18n.php                  # Bangla+ / English copy & formatters
-│   ├── header.php                # Sticky top bar & single CSS include
+│   ├── header.php                # Sticky top bar, Portal/Admin link & single CSS
 │   ├── footer.php                # Footer & 1-tap mobile bottom icon nav
 │   └── soroban.php               # Reusable 4-column walnut Soroban component
 ├── assets/
 │   ├── css/style.css             # Single minimal design system stylesheet
-│   ├── js/app.js                 # Single client script (i18n, slider, Soroban, forms)
+│   ├── js/app.js                 # Single client script (i18n, slider, Hand-Abacus, Soroban)
 │   └── images/                   # Khata before/after PNGs, studio SVG, favicon
 ├── index.php                     # Landing page (Hero, Slider, Courses, Soroban)
 ├── courses.php                   # DB-powered filterable catalog
 ├── course.php                    # Course details, syllabus, batches & admission form
-├── abacus.php                    # Interactive Soroban & Hand-Abacus Lab
-└── about.php                     # Teacher story & FAQ
+├── abacus.php                    # 3-tab Lab: 0–99 Hand-Abacus, Soroban Quiz & Videos
+├── about.php                     # Teacher story & FAQ
+├── login.php                     # Student & Admin login
+├── logout.php                    # Session logout
+├── portal.php                    # Student Classroom (Zoom, WhatsApp, Videos, Progress)
+└── admin.php                     # Teacher Admin Panel (Admissions, Batches, Videos, Fees)
 ```

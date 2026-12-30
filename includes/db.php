@@ -1,37 +1,26 @@
 <?php
 /**
- * Lean Dual-Mode PDO Database Layer
- * - Production (InfinityFree): Automatically uses MySQL/MariaDB via config/db.php
- * - Local Preview (Zero-Config): Automatically initializes & seeds database/local.sqlite
- *   so Sprint 2 features work live immediately before MySQL credentials are added.
+ * Lean Dual-Mode PDO Database Layer + Portal & Admin Queries
+ * - Production (InfinityFree): MySQL/MariaDB via config/db.php
+ * - Local Preview: Auto-initialized SQLite (database/local.sqlite)
  */
 
 function fbedu_db(): PDO
 {
     static $pdo = null;
-    if ($pdo !== null) {
-        return $pdo;
-    }
+    if ($pdo !== null) return $pdo;
 
     $cfgFile = __DIR__ . '/../config/db.php';
     if (is_file($cfgFile)) {
         $c = require $cfgFile;
-        $dsn = sprintf(
-            'mysql:host=%s;port=%s;dbname=%s;charset=%s',
-            $c['host'],
-            $c['port'] ?? '3306',
-            $c['database'],
-            $c['charset'] ?? 'utf8mb4'
-        );
-        $pdo = new PDO($dsn, $c['username'], $c['password'], [
+        $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=%s', $c['host'], $c['port'] ?? '3306', $c['database'], $c['charset'] ?? 'utf8mb4');
+        return $pdo = new PDO($dsn, $c['username'], $c['password'], [
             PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES   => false,
         ]);
-        return $pdo;
     }
 
-    // Local SQLite zero-config preview fallback
     $sqlitePath = __DIR__ . '/../database/local.sqlite';
     $needsInit = !is_file($sqlitePath) || filesize($sqlitePath) === 0;
     $pdo = new PDO('sqlite:' . $sqlitePath, null, null, [
@@ -39,33 +28,33 @@ function fbedu_db(): PDO
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
     ]);
     $pdo->exec('PRAGMA foreign_keys = ON;');
-
-    if ($needsInit) {
-        fbedu_init_sqlite($pdo);
-    }
-
+    if ($needsInit) fbedu_init_sqlite($pdo);
     return $pdo;
 }
 
 function fbedu_init_sqlite(PDO $pdo): void
 {
     $sql = file_get_contents(__DIR__ . '/../database/schema.sql');
-    // Convert MySQL-specific syntax cleanly to SQLite for local dev preview
     $sql = preg_replace('/^SET\s+.*?;\s*$/mi', '', $sql);
     $sql = preg_replace('/ENGINE=InnoDB.*?;/i', ';', $sql);
     $sql = preg_replace('/\b(INT|SMALLINT)\s+UNSIGNED\s+AUTO_INCREMENT\s+PRIMARY\s+KEY/i', 'INTEGER PRIMARY KEY AUTOINCREMENT', $sql);
     $sql = preg_replace('/\b(INT|SMALLINT|TINYINT\(\d+\))\s+UNSIGNED/i', 'INTEGER', $sql);
     $sql = preg_replace('/\bTINYINT\(\d+\)/i', 'INTEGER', $sql);
     $sql = preg_replace('/ENUM\([^)]+\)/i', 'TEXT', $sql);
+    $sql = preg_replace('/UNIQUE KEY\s+\w+\s*(\([^)]+\))/i', 'UNIQUE $1', $sql);
     $pdo->exec($sql);
+
+    // Ensure demo accounts use easy known passwords ('admin123' / 'student123')
+    $u = $pdo->prepare('UPDATE users SET password_hash = :h WHERE id = :id');
+    $u->execute([':h' => password_hash('admin123', PASSWORD_DEFAULT), ':id' => 1]);
+    $u->execute([':h' => password_hash('student123', PASSWORD_DEFAULT), ':id' => 2]);
 }
 
-function db_courses(?string $category = null, ?string $duration = null, string $sort = 'default'): array
+/* ---------- Catalog & Course Details ---------- */
+function db_courses(?string $category = null, ?string $duration = null, string $sort = 'default', bool $all = false): array
 {
-    $pdo = fbedu_db();
-    $where = ['c.is_active = 1'];
+    $where = $all ? ['1=1'] : ['c.is_active = 1'];
     $params = [];
-
     if ($category && in_array($category, ['handwriting', 'drawing', 'academic', 'abacus'], true)) {
         $where[] = 'c.category = :cat';
         $params[':cat'] = $category;
@@ -74,126 +63,230 @@ function db_courses(?string $category = null, ?string $duration = null, string $
         $where[] = 'c.duration_type = :dur';
         $params[':dur'] = $duration;
     }
-
     $orderBy = match ($sort) {
         'fee_asc'  => 'c.fee_bdt ASC, c.sort_order ASC',
         'fee_desc' => 'c.fee_bdt DESC, c.sort_order ASC',
         default    => 'c.sort_order ASC, c.id ASC',
     };
-
     $sql = 'SELECT c.*,
                    (SELECT COUNT(*) FROM course_modules m WHERE m.course_id = c.id) AS module_count,
                    (SELECT COUNT(*) FROM batches b WHERE b.course_id = c.id AND b.is_open = 1) AS open_batches
-            FROM courses c
-            WHERE ' . implode(' AND ', $where) . '
-            ORDER BY ' . $orderBy;
-
-    $stmt = $pdo->prepare($sql);
+            FROM courses c WHERE ' . implode(' AND ', $where) . ' ORDER BY ' . $orderBy;
+    $stmt = fbedu_db()->prepare($sql);
     $stmt->execute($params);
     return $stmt->fetchAll();
 }
 
 function db_course_by_slug(string $slug): ?array
 {
-    $stmt = fbedu_db()->prepare('SELECT * FROM courses WHERE slug = :slug AND is_active = 1 LIMIT 1');
-    $stmt->execute([':slug' => $slug]);
-    $row = $stmt->fetch();
-    return $row ?: null;
+    $s = fbedu_db()->prepare('SELECT * FROM courses WHERE slug = :slug AND is_active = 1 LIMIT 1');
+    $s->execute([':slug' => $slug]);
+    return $s->fetch() ?: null;
 }
 
 function db_course_modules(int $courseId): array
 {
     $pdo = fbedu_db();
-    $mStmt = $pdo->prepare('SELECT * FROM course_modules WHERE course_id = :cid ORDER BY sort_order ASC, id ASC');
-    $mStmt->execute([':cid' => $courseId]);
-    $modules = $mStmt->fetchAll();
-
-    $lStmt = $pdo->prepare('SELECT * FROM module_lessons WHERE module_id = :mid ORDER BY sort_order ASC, id ASC');
-    foreach ($modules as &$mod) {
-        $lStmt->execute([':mid' => $mod['id']]);
-        $mod['lessons'] = $lStmt->fetchAll();
+    $ms = $pdo->prepare('SELECT * FROM course_modules WHERE course_id = :cid ORDER BY sort_order ASC, id ASC');
+    $ms->execute([':cid' => $courseId]);
+    $modules = $ms->fetchAll();
+    $ls = $pdo->prepare('SELECT * FROM module_lessons WHERE module_id = :mid ORDER BY sort_order ASC, id ASC');
+    foreach ($modules as &$m) {
+        $ls->execute([':mid' => $m['id']]);
+        $m['lessons'] = $ls->fetchAll();
     }
     return $modules;
 }
 
-function db_course_batches(int $courseId): array
+function db_course_batches(int $courseId, bool $onlyOpen = true): array
 {
-    $stmt = fbedu_db()->prepare('SELECT * FROM batches WHERE course_id = :cid AND is_open = 1 ORDER BY id ASC');
-    $stmt->execute([':cid' => $courseId]);
-    return $stmt->fetchAll();
+    $sql = 'SELECT * FROM batches WHERE course_id = :cid' . ($onlyOpen ? ' AND is_open = 1' : '') . ' ORDER BY id ASC';
+    $s = fbedu_db()->prepare($sql);
+    $s->execute([':cid' => $courseId]);
+    return $s->fetchAll();
 }
 
+/* ---------- Enrollments ---------- */
 function db_create_enrollment(array $data): string
 {
     $pdo = fbedu_db();
     $ref = 'FE-' . date('ym') . '-' . strtoupper(bin2hex(random_bytes(2)));
-
     $pdo->beginTransaction();
     try {
-        $stmt = $pdo->prepare(
-            'INSERT INTO enrollments
-                (reference_code, course_id, batch_id, student_name, student_class, guardian_name, phone, payment_method, trx_id, amount_bdt, notes)
-             VALUES
-                (:ref, :cid, :bid, :sname, :sclass, :gname, :phone, :pmethod, :trx, :amount, :notes)'
+        $s = $pdo->prepare(
+            'INSERT INTO enrollments (reference_code, course_id, batch_id, student_name, student_class, guardian_name, phone, payment_method, trx_id, amount_bdt, notes)
+             VALUES (:ref, :cid, :bid, :sn, :sc, :gn, :ph, :pm, :trx, :amt, :nt)'
         );
-        $stmt->execute([
-            ':ref'     => $ref,
-            ':cid'     => (int) $data['course_id'],
-            ':bid'     => $data['batch_id'] ? (int) $data['batch_id'] : null,
-            ':sname'   => $data['student_name'],
-            ':sclass'  => $data['student_class'],
-            ':gname'   => $data['guardian_name'],
-            ':phone'   => $data['phone'],
-            ':pmethod' => $data['payment_method'],
-            ':trx'     => $data['trx_id'] ?: null,
-            ':amount'  => (int) $data['amount_bdt'],
-            ':notes'   => $data['notes'] ?: null,
+        $s->execute([
+            ':ref' => $ref, ':cid' => (int) $data['course_id'], ':bid' => $data['batch_id'] ? (int) $data['batch_id'] : null,
+            ':sn' => $data['student_name'], ':sc' => $data['student_class'], ':gn' => $data['guardian_name'],
+            ':ph' => $data['phone'], ':pm' => $data['payment_method'], ':trx' => $data['trx_id'] ?: null,
+            ':amt' => (int) $data['amount_bdt'], ':nt' => $data['notes'] ?: null,
         ]);
-
         if (!empty($data['batch_id'])) {
-            $uStmt = $pdo->prepare('UPDATE batches SET enrolled_count = enrolled_count + 1 WHERE id = :bid AND enrolled_count < max_seats');
-            $uStmt->execute([':bid' => (int) $data['batch_id']]);
+            $pdo->prepare('UPDATE batches SET enrolled_count = enrolled_count + 1 WHERE id = :bid AND enrolled_count < max_seats')
+                ->execute([':bid' => (int) $data['batch_id']]);
         }
-
         $pdo->commit();
         return $ref;
     } catch (Throwable $ex) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
-        }
+        if ($pdo->inTransaction()) $pdo->rollBack();
         throw $ex;
     }
 }
 
 function db_enrollment_by_ref(string $ref): ?array
 {
-    $stmt = fbedu_db()->prepare(
+    $s = fbedu_db()->prepare(
         'SELECT e.*, c.title_bn, c.title_en, c.slug, b.name_bn AS batch_bn, b.name_en AS batch_en, b.schedule_bn, b.schedule_en
+         FROM enrollments e JOIN courses c ON c.id = e.course_id LEFT JOIN batches b ON b.id = e.batch_id
+         WHERE e.reference_code = :ref LIMIT 1'
+    );
+    $s->execute([':ref' => $ref]);
+    return $s->fetch() ?: null;
+}
+
+/* ---------- Student Portal Queries ---------- */
+function db_student_enrollments(int $userId): array
+{
+    $s = fbedu_db()->prepare(
+        "SELECT e.*, c.slug, c.title_bn, c.title_en, c.duration_bn, c.duration_en,
+                b.name_bn AS batch_bn, b.name_en AS batch_en, b.schedule_bn, b.schedule_en,
+                b.zoom_link, b.whatsapp_link
          FROM enrollments e
          JOIN courses c ON c.id = e.course_id
          LEFT JOIN batches b ON b.id = e.batch_id
-         WHERE e.reference_code = :ref LIMIT 1'
+         WHERE e.user_id = :uid AND e.status = 'approved'
+         ORDER BY e.id DESC"
     );
-    $stmt->execute([':ref' => $ref]);
-    $row = $stmt->fetch();
-    return $row ?: null;
+    $s->execute([':uid' => $userId]);
+    return $s->fetchAll();
 }
 
+function db_completed_lesson_ids(int $userId): array
+{
+    $s = fbedu_db()->prepare('SELECT lesson_id FROM lesson_progress WHERE user_id = :uid');
+    $s->execute([':uid' => $userId]);
+    return array_map('intval', array_column($s->fetchAll(), 'lesson_id'));
+}
+
+function db_toggle_lesson_progress(int $userId, int $lessonId): bool
+{
+    $pdo = fbedu_db();
+    $chk = $pdo->prepare('SELECT id FROM lesson_progress WHERE user_id = :u AND lesson_id = :l');
+    $chk->execute([':u' => $userId, ':l' => $lessonId]);
+    if ($chk->fetch()) {
+        $pdo->prepare('DELETE FROM lesson_progress WHERE user_id = :u AND lesson_id = :l')->execute([':u' => $userId, ':l' => $lessonId]);
+        return false;
+    }
+    $pdo->prepare('INSERT INTO lesson_progress (user_id, lesson_id) VALUES (:u, :l)')->execute([':u' => $userId, ':l' => $lessonId]);
+    return true;
+}
+
+/* ---------- Admin Dashboard Queries ---------- */
+function db_all_enrollments(): array
+{
+    return fbedu_db()->query(
+        'SELECT e.*, c.title_bn, c.title_en, b.name_bn AS batch_bn, b.name_en AS batch_en
+         FROM enrollments e
+         JOIN courses c ON c.id = e.course_id
+         LEFT JOIN batches b ON b.id = e.batch_id
+         ORDER BY CASE e.status WHEN "pending" THEN 0 WHEN "approved" THEN 1 ELSE 2 END, e.id DESC'
+    )->fetchAll();
+}
+
+function db_all_batches(): array
+{
+    return fbedu_db()->query(
+        'SELECT b.*, c.title_bn AS course_bn, c.title_en AS course_en
+         FROM batches b JOIN courses c ON c.id = b.course_id
+         ORDER BY b.course_id ASC, b.id ASC'
+    )->fetchAll();
+}
+
+function db_approve_enrollment(int $enrollId): array
+{
+    $pdo = fbedu_db();
+    $s = $pdo->prepare('SELECT * FROM enrollments WHERE id = :id LIMIT 1');
+    $s->execute([':id' => $enrollId]);
+    $en = $s->fetch();
+    if (!$en) return ['ok' => false];
+
+    $phone = preg_replace('/\s+/', '', (string) $en['phone']);
+    $uFind = $pdo->prepare('SELECT * FROM users WHERE phone = :ph LIMIT 1');
+    $uFind->execute([':ph' => $phone]);
+    $user = $uFind->fetch();
+
+    $tempPass = null;
+    if ($user) {
+        $uid = (int) $user['id'];
+    } else {
+        $tempPass = 'edu' . random_int(1000, 9999);
+        $ins = $pdo->prepare("INSERT INTO users (name, phone, password_hash, role) VALUES (:n, :ph, :h, 'student')");
+        $ins->execute([':n' => $en['student_name'], ':ph' => $phone, ':h' => password_hash($tempPass, PASSWORD_DEFAULT)]);
+        $uid = (int) $pdo->lastInsertId();
+    }
+
+    $pdo->prepare("UPDATE enrollments SET status = 'approved', user_id = :uid WHERE id = :id")
+        ->execute([':uid' => $uid, ':id' => $enrollId]);
+
+    return ['ok' => true, 'phone' => $phone, 'student' => $en['student_name'], 'ref' => $en['reference_code'], 'temp_pass' => $tempPass];
+}
+
+function db_reject_enrollment(int $enrollId): void
+{
+    fbedu_db()->prepare("UPDATE enrollments SET status = 'rejected' WHERE id = :id")->execute([':id' => $enrollId]);
+}
+
+function db_update_batch(int $id, string $scheduleBn, string $zoom, string $wa, int $isOpen): void
+{
+    fbedu_db()->prepare('UPDATE batches SET schedule_bn = :s, zoom_link = :z, whatsapp_link = :w, is_open = :o WHERE id = :id')
+        ->execute([':s' => $scheduleBn, ':z' => $zoom ?: null, ':w' => $wa ?: null, ':o' => $isOpen, ':id' => $id]);
+}
+
+function db_add_lesson(int $moduleId, string $titleBn, string $titleEn, int $duration, ?string $videoUrl, int $freePreview): void
+{
+    $pdo = fbedu_db();
+    $max = (int) $pdo->query("SELECT COALESCE(MAX(sort_order), 0) FROM module_lessons WHERE module_id = " . (int) $moduleId)->fetchColumn();
+    $pdo->prepare('INSERT INTO module_lessons (module_id, sort_order, title_bn, title_en, duration_min, video_url, is_free_preview) VALUES (:m, :so, :bn, :en, :d, :v, :fp)')
+        ->execute([':m' => $moduleId, ':so' => $max + 1, ':bn' => $titleBn, ':en' => $titleEn ?: $titleBn, ':d' => max(5, $duration), ':v' => $videoUrl ?: null, ':fp' => $freePreview]);
+}
+
+function db_add_module(int $courseId, string $titleBn, string $titleEn): void
+{
+    $pdo = fbedu_db();
+    $max = (int) $pdo->query("SELECT COALESCE(MAX(sort_order), 0) FROM course_modules WHERE course_id = " . (int) $courseId)->fetchColumn();
+    $pdo->prepare('INSERT INTO course_modules (course_id, sort_order, title_bn, title_en) VALUES (:c, :so, :bn, :en)')
+        ->execute([':c' => $courseId, ':so' => $max + 1, ':bn' => $titleBn, ':en' => $titleEn ?: $titleBn]);
+}
+
+function db_update_course_fee(int $courseId, int $feeBdt, string $durationBn): void
+{
+    fbedu_db()->prepare('UPDATE courses SET fee_bdt = :f, duration_bn = :d WHERE id = :id')
+        ->execute([':f' => max(0, $feeBdt), ':d' => $durationBn, ':id' => $courseId]);
+}
+
+/* ---------- Utility: YouTube URL -> Privacy-Enhanced Embed URL ---------- */
+function youtube_embed_url(?string $url): ?string
+{
+    if (!$url) return null;
+    $url = trim($url);
+    if (preg_match('~(?:youtu\.be/|youtube\.com/(?:watch\?v=|embed/|shorts/))([A-Za-z0-9_-]{11})~', $url, $m)) {
+        return 'https://www.youtube-nocookie.com/embed/' . $m[1] . '?rel=0';
+    }
+    return null;
+}
+
+/* ---------- CSRF Helpers ---------- */
 function fbedu_csrf_token(): string
 {
-    if (session_status() !== PHP_SESSION_ACTIVE) {
-        session_start();
-    }
-    if (empty($_SESSION['fbedu_csrf'])) {
-        $_SESSION['fbedu_csrf'] = bin2hex(random_bytes(24));
-    }
+    if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+    if (empty($_SESSION['fbedu_csrf'])) $_SESSION['fbedu_csrf'] = bin2hex(random_bytes(24));
     return $_SESSION['fbedu_csrf'];
 }
 
 function fbedu_verify_csrf(?string $token): bool
 {
-    if (session_status() !== PHP_SESSION_ACTIVE) {
-        session_start();
-    }
+    if (session_status() !== PHP_SESSION_ACTIVE) session_start();
     return is_string($token) && !empty($_SESSION['fbedu_csrf']) && hash_equals($_SESSION['fbedu_csrf'], $token);
 }

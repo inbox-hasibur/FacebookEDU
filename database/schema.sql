@@ -1,8 +1,7 @@
 -- ============================================================================
--- FacebookEDU — MySQL / MariaDB Database Schema (InfinityFree phpMyAdmin Ready)
--- Import this single file into your InfinityFree database via VistaPanel -> phpMyAdmin.
--- Covers Sprint 2 (Courses, Modules, Lessons, Batches, Enrollments)
--- and prepares Sprint 4 (Student Portal & Admin Auth).
+-- FacebookEDU — Complete MySQL / MariaDB Schema (InfinityFree phpMyAdmin Ready)
+-- Covers Sprint 2 (Catalog & Admissions), Sprint 3 (Abacus Lessons),
+-- and Sprint 4 (Student Portal, Lesson Progress & Admin Dashboard).
 -- ============================================================================
 
 SET NAMES utf8mb4;
@@ -11,7 +10,7 @@ SET FOREIGN_KEY_CHECKS = 0;
 CREATE TABLE IF NOT EXISTS users (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(120) NOT NULL,
-    phone VARCHAR(30) NOT NULL,
+    phone VARCHAR(30) NOT NULL UNIQUE,
     email VARCHAR(160) NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     role ENUM('student', 'admin') NOT NULL DEFAULT 'student',
@@ -82,6 +81,7 @@ CREATE TABLE IF NOT EXISTS batches (
 CREATE TABLE IF NOT EXISTS enrollments (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     reference_code VARCHAR(24) NOT NULL UNIQUE,
+    user_id INT UNSIGNED NULL,
     course_id INT UNSIGNED NOT NULL,
     batch_id INT UNSIGNED NULL,
     student_name VARCHAR(120) NOT NULL,
@@ -94,16 +94,35 @@ CREATE TABLE IF NOT EXISTS enrollments (
     status ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
     notes VARCHAR(255) NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_enroll_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
     CONSTRAINT fk_enroll_course FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE,
     CONSTRAINT fk_enroll_batch FOREIGN KEY (batch_id) REFERENCES batches(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS lesson_progress (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    lesson_id INT UNSIGNED NOT NULL,
+    completed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_user_lesson (user_id, lesson_id),
+    CONSTRAINT fk_prog_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_prog_lesson FOREIGN KEY (lesson_id) REFERENCES module_lessons(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- ============================================================================
--- Seed Courses, Modules, Lessons & Active Batches
+-- Seed Demo Accounts (Change passwords right after deployment!)
+-- Admin:   phone 01700000000 / password admin123
+-- Student: phone 01711111111 / password student123
 -- ============================================================================
+INSERT INTO users (id, name, phone, email, password_hash, role) VALUES
+(1, 'Lead Educator (Admin)', '01700000000', 'admin@facebookedu.example', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin'),
+(2, 'আরিয়ান আহমেদ (Demo Student)', '01711111111', 'student@facebookedu.example', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'student');
 
+-- ============================================================================
+-- Seed Courses, Modules, Lessons, Active Batches & Sample Enrollment
+-- ============================================================================
 INSERT INTO courses (id, slug, category, title_bn, title_en, tag_bn, tag_en, summary_bn, summary_en, description_bn, description_en, duration_type, duration_bn, duration_en, fee_bdt, billing_cycle, age_group_bn, age_group_en, sort_order) VALUES
 (1, 'handwriting', 'handwriting',
  'Handwriting Improvement Course', 'Handwriting Improvement Course',
@@ -161,37 +180,41 @@ INSERT INTO course_modules (id, course_id, sort_order, title_bn, title_en) VALUE
 (14, 4, 3, 'মডিউল ৩: Hand Abacus (হাতে আঙুলে ০–৯৯ হিসাব)', 'Module 3: Hand Abacus (0–99 Finger Math)'),
 (15, 4, 4, 'মডিউল ৪: দ্রুত মানসিক গণনা ও স্পিড ড্রিল', 'Module 4: Flash Mental Math & Speed Drills');
 
-INSERT INTO module_lessons (module_id, sort_order, title_bn, title_en, duration_min, is_free_preview) VALUES
-(1, 1, 'পেন্সিল ও কলম ধরার সঠিক নিয়ম (ডেমো ক্লাস)', 'Correct Pen & Pencil Grip Demo', 25, 1),
-(1, 2, 'সমান্তরাল রেখা, বৃত্ত ও হাতের জড়তা কাটানো', 'Parallel Strokes, Circles & Wrist Control', 30, 0),
-(2, 1, 'পূর্ণমাত্রা, অর্ধমাত্রা ও মাত্রাহীন বাংলা বর্ণ', 'Full, Half & No-Matra Bangla Letters', 35, 0),
-(2, 2, 'কার-চিহ্ন, যুক্তবর্ণ ও লাইন সোজা রাখা', 'Vowel Signs, Conjuncts & Line Alignment', 35, 0),
-(3, 1, 'ইংরেজি অক্ষরের উচ্চতা (Ascender / Descender)', 'English Letter Height & Baseline Rules', 30, 0),
-(3, 2, 'দ্রুত ও পরিষ্কার প্যারাগ্রাফ লেখার কৌশল', 'Neat & Fast Paragraph Writing Drills', 35, 0),
-(4, 1, '১–০ সংখ্যা ও আরবি বর্ণের মূল স্ট্রোক', 'Clean Numerals & Core Arabic Strokes', 35, 0),
-(4, 2, 'পরীক্ষার খাতায় মার্জিন ও পরিচ্ছন্ন উপস্থাপনা', 'Exam Script Margins & Presentation', 30, 0),
+INSERT INTO module_lessons (module_id, sort_order, title_bn, title_en, duration_min, video_url, is_free_preview) VALUES
+(1, 1, 'পেন্সিল ও কলম ধরার সঠিক নিয়ম (ডেমো ক্লাস)', 'Correct Pen & Pencil Grip Demo', 25, 'https://www.youtube.com/watch?v=M7lc1UVf-VE', 1),
+(1, 2, 'সমান্তরাল রেখা, বৃত্ত ও হাতের জড়তা কাটানো', 'Parallel Strokes, Circles & Wrist Control', 30, 'https://www.youtube.com/watch?v=M7lc1UVf-VE', 0),
+(2, 1, 'পূর্ণমাত্রা, অর্ধমাত্রা ও মাত্রাহীন বাংলা বর্ণ', 'Full, Half & No-Matra Bangla Letters', 35, 'https://www.youtube.com/watch?v=M7lc1UVf-VE', 0),
+(2, 2, 'কার-চিহ্ন, যুক্তবর্ণ ও লাইন সোজা রাখা', 'Vowel Signs, Conjuncts & Line Alignment', 35, NULL, 0),
+(3, 1, 'ইংরেজি অক্ষরের উচ্চতা (Ascender / Descender)', 'English Letter Height & Baseline Rules', 30, NULL, 0),
+(3, 2, 'দ্রুত ও পরিষ্কার প্যারাগ্রাফ লেখার কৌশল', 'Neat & Fast Paragraph Writing Drills', 35, NULL, 0),
+(4, 1, '১–০ সংখ্যা ও আরবি বর্ণের মূল স্ট্রোক', 'Clean Numerals & Core Arabic Strokes', 35, NULL, 0),
+(4, 2, 'পরীক্ষার খাতায় মার্জিন ও পরিচ্ছন্ন উপস্থাপনা', 'Exam Script Margins & Presentation', 30, NULL, 0),
 
-(5, 1, 'ফ্রি-হ্যান্ড লাইন ও সার্কেল প্র্যাকটিস (ডেমো)', 'Freehand Lines & Circles Demo', 25, 1),
-(5, 2, 'জ্যামিতিক আকৃতি থেকে কিউট প্রাণী আঁকা', 'Drawing Cute Animals from Shapes', 30, 0),
-(6, 1, 'গ্রামবাংলার দৃশ্য: ঘর, গাছ ও নদী', 'Village Scenery: House, Tree & River', 35, 0),
-(7, 1, 'পেন্সিল কালার শেডিং ও ফাইনাল প্রজেক্ট', 'Colored Pencil Shading & Final Artwork', 40, 0),
+(5, 1, 'ফ্রি-হ্যান্ড লাইন ও সার্কেল প্র্যাকটিস (ডেমো)', 'Freehand Lines & Circles Demo', 25, 'https://www.youtube.com/watch?v=M7lc1UVf-VE', 1),
+(5, 2, 'জ্যামিতিক আকৃতি থেকে কিউট প্রাণী আঁকা', 'Drawing Cute Animals from Shapes', 30, NULL, 0),
+(6, 1, 'গ্রামবাংলার দৃশ্য: ঘর, গাছ ও নদী', 'Village Scenery: House, Tree & River', 35, NULL, 0),
+(7, 1, 'পেন্সিল কালার শেডিং ও ফাইনাল প্রজেক্ট', 'Colored Pencil Shading & Final Artwork', 40, NULL, 0),
 
-(8, 1, 'Parts of Speech ও Tense সহজ কৌশল (ডেমো)', 'Parts of Speech & Tense Made Easy', 40, 1),
-(8, 2, 'সঠিক বাক্য গঠন ও সাধারণ ভুল সংশোধন', 'Sentence Building & Error Correction', 40, 0),
-(9, 1, 'প্যাসেজ বুঝে পড়া ও প্যারাগ্রাফ লেখা', 'Reading Comprehension & Paragraphs', 40, 0),
-(10, 1, 'ভগ্নাংশ, লসাগু-গসাগু ও সহজ সমাধান', 'Fractions, LCM-GCD & Problem Solving', 45, 0),
-(11, 1, 'মাসিক রিভিশন ও মূল্যায়ন টেস্ট', 'Monthly Revision & Assessment Test', 45, 0),
+(8, 1, 'Parts of Speech ও Tense সহজ কৌশল (ডেমো)', 'Parts of Speech & Tense Made Easy', 40, 'https://www.youtube.com/watch?v=M7lc1UVf-VE', 1),
+(8, 2, 'সঠিক বাক্য গঠন ও সাধারণ ভুল সংশোধন', 'Sentence Building & Error Correction', 40, NULL, 0),
+(9, 1, 'প্যাসেজ বুঝে পড়া ও প্যারাগ্রাফ লেখা', 'Reading Comprehension & Paragraphs', 40, NULL, 0),
+(10, 1, 'ভগ্নাংশ, লসাগু-গসাগু ও সহজ সমাধান', 'Fractions, LCM-GCD & Problem Solving', 45, NULL, 0),
+(11, 1, 'মাসিক রিভিশন ও মূল্যায়ন টেস্ট', 'Monthly Revision & Assessment Test', 45, NULL, 0),
 
-(12, 1, 'Soroban ফ্রেম ও ৫-মানের বিড পরিচিতি (ডেমো)', 'Soroban Frame & Heaven Bead Demo', 25, 1),
-(12, 2, '১ থেকে ৯৯ পর্যন্ত দ্রুত বিডস সেটিং', 'Fast Bead Counting from 1 to 99', 30, 0),
-(13, 1, '+৫ ও +১০ ফর্মুলা দিয়ে যোগ-বিয়োগ', 'Addition & Subtraction with Friend Rules', 35, 0),
-(14, 1, 'ডান হাতে ১–৯ এবং বাম হাতে ১০–৯০ গণনা', 'Right Hand (1–9) & Left Hand (10–90) Math', 35, 0),
-(15, 1, 'চোখ বন্ধ করে কল্পনায় অ্যাবাকাস হিসাব', 'Visualizing Mental Abacus Speed Drills', 30, 0);
+(12, 1, 'Soroban ফ্রেম ও ৫-মানের বিড পরিচিতি (ডেমো)', 'Soroban Frame & Heaven Bead Demo', 25, 'https://www.youtube.com/watch?v=M7lc1UVf-VE', 1),
+(12, 2, '১ থেকে ৯৯ পর্যন্ত দ্রুত বিডস সেটিং', 'Fast Bead Counting from 1 to 99', 30, 'https://www.youtube.com/watch?v=M7lc1UVf-VE', 0),
+(13, 1, '+৫ ও +১০ ফর্মুলা দিয়ে যোগ-বিয়োগ', 'Addition & Subtraction with Friend Rules', 35, 'https://www.youtube.com/watch?v=M7lc1UVf-VE', 0),
+(14, 1, 'ডান হাতে ১–৯ এবং বাম হাতে ১০–৯০ গণনা', 'Right Hand (1–9) & Left Hand (10–90) Math', 35, 'https://www.youtube.com/watch?v=M7lc1UVf-VE', 1),
+(15, 1, 'চোখ বন্ধ করে কল্পনায় অ্যাবাকাস হিসাব', 'Visualizing Mental Abacus Speed Drills', 30, NULL, 0);
 
-INSERT INTO batches (course_id, name_bn, name_en, schedule_bn, schedule_en, start_date, max_seats, enrolled_count, is_open) VALUES
-(1, 'হ্যান্ডরাইটিং ব্যাচ #১২ (সন্ধ্যা)', 'Handwriting Batch #12 (Evening)', 'শনি – বুধ · সন্ধ্যা ৭:০০ – ৭:৪৫', 'Sat – Wed · 7:00 – 7:45 PM', 'প্রতি মাসের ৫ তারিখ', 15, 9, 1),
-(1, 'হ্যান্ডরাইটিং ব্যাচ #১৩ (বিকেল)', 'Handwriting Batch #13 (Afternoon)', 'রবি – বৃহস্পতি · বিকেল ৪:৩০ – ৫:১৫', 'Sun – Thu · 4:30 – 5:15 PM', 'প্রতি মাসের ১৫ তারিখ', 15, 5, 1),
-(2, 'ড্রয়িং ক্যাম্প #০৮', 'Drawing Camp #08', 'টানা ৭ দিন · বিকেল ৫:০০ – ৫:৪৫', '7 Consecutive Days · 5:00 – 5:45 PM', 'আগামী শুক্রবার', 15, 8, 1),
-(3, 'ক্লাস ৩–৫ বেসিক ব্যাচ', 'Class 3–5 Basic Batch', 'শনি, সোম, বুধ · রাত ৮:০০ – ৯:০০', 'Sat, Mon, Wed · 8:00 – 9:00 PM', 'প্রতি মাসের ১ তারিখ', 12, 7, 1),
-(3, 'ক্লাস ৬–৮ ফাউন্ডেশন ব্যাচ', 'Class 6–8 Foundation Batch', 'রবি, মঙ্গল, বৃহস্পতি · রাত ৮:০০ – ৯:০০', 'Sun, Tue, Thu · 8:00 – 9:00 PM', 'প্রতি মাসের ১ তারিখ', 12, 6, 1),
-(4, 'অ্যাবাকাস ব্যাচ #০৫', 'Abacus Batch #05', 'শনি, সোম, বুধ · বিকেল ৫:৩০ – ৬:১৫', 'Sat, Mon, Wed · 5:30 – 6:15 PM', 'আগামী সোমবার', 15, 6, 1);
+INSERT INTO batches (id, course_id, name_bn, name_en, schedule_bn, schedule_en, start_date, max_seats, enrolled_count, zoom_link, whatsapp_link, is_open) VALUES
+(1, 1, 'হ্যান্ডরাইটিং ব্যাচ #১২ (সন্ধ্যা)', 'Handwriting Batch #12 (Evening)', 'শনি – বুধ · সন্ধ্যা ৭:০০ – ৭:৪৫', 'Sat – Wed · 7:00 – 7:45 PM', 'প্রতি মাসের ৫ তারিখ', 15, 9, 'https://zoom.us/j/example-batch-12', 'https://chat.whatsapp.com/example-batch-12', 1),
+(2, 1, 'হ্যান্ডরাইটিং ব্যাচ #১৩ (বিকেল)', 'Handwriting Batch #13 (Afternoon)', 'রবি – বৃহস্পতি · বিকেল ৪:৩০ – ৫:১৫', 'Sun – Thu · 4:30 – 5:15 PM', 'প্রতি মাসের ১৫ তারিখ', 15, 5, 'https://zoom.us/j/example-batch-13', 'https://chat.whatsapp.com/example-batch-13', 1),
+(3, 2, 'ড্রয়িং ক্যাম্প #০৮', 'Drawing Camp #08', 'টানা ৭ দিন · বিকেল ৫:০০ – ৫:৪৫', '7 Consecutive Days · 5:00 – 5:45 PM', 'আগামী শুক্রবার', 15, 8, 'https://zoom.us/j/example-drawing-08', 'https://chat.whatsapp.com/example-drawing-08', 1),
+(4, 3, 'ক্লাস ৩–৫ বেসিক ব্যাচ', 'Class 3–5 Basic Batch', 'শনি, সোম, বুধ · রাত ৮:০০ – ৯:০০', 'Sat, Mon, Wed · 8:00 – 9:00 PM', 'প্রতি মাসের ১ তারিখ', 12, 7, 'https://zoom.us/j/example-class35', 'https://chat.whatsapp.com/example-class35', 1),
+(5, 3, 'ক্লাস ৬–৮ ফাউন্ডেশন ব্যাচ', 'Class 6–8 Foundation Batch', 'রবি, মঙ্গল, বৃহস্পতি · রাত ৮:০০ – ৯:০০', 'Sun, Tue, Thu · 8:00 – 9:00 PM', 'প্রতি মাসের ১ তারিখ', 12, 6, 'https://zoom.us/j/example-class68', 'https://chat.whatsapp.com/example-class68', 1),
+(6, 4, 'অ্যাবাকাস ব্যাচ #০৫', 'Abacus Batch #05', 'শনি, সোম, বুধ · বিকেল ৫:৩০ – ৬:১৫', 'Sat, Mon, Wed · 5:30 – 6:15 PM', 'আগামী সোমবার', 15, 6, 'https://zoom.us/j/example-abacus-05', 'https://chat.whatsapp.com/example-abacus-05', 1);
+
+INSERT INTO enrollments (reference_code, user_id, course_id, batch_id, student_name, student_class, guardian_name, phone, payment_method, trx_id, amount_bdt, status) VALUES
+('FE-2612-DEMO', 2, 1, 1, 'আরিয়ান আহমেদ', 'Class 4', 'সাবরিনা আক্তার', '01711111111', 'bkash', 'DEMO9K4M7X', 1500, 'approved'),
+('FE-2612-PEND', NULL, 4, 6, 'নুসরাত জাহান', 'Class 3', 'কামরুল হাসান', '01822334455', 'nagad', 'NGD88421KP', 1000, 'pending');

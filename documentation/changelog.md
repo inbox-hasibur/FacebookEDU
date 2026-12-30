@@ -2,6 +2,17 @@
 
 All notable incremental changes across sprints are tracked in this file.
 
+## [Sprint 3 & Sprint 4] — 2026-12-30
+### Added
+- **Interactive Hand-Abacus Lab (`abacus.php`):** 3-tab learning hub featuring an interactive 0–99 two-hand SVG Finger Math animator (left hand tens 10–90, right hand ones 1–9), slider/stepper controls, clickable fingers with voice feedback, and 3 playable step-by-step animations (`1–9`, `4 + 5 = 9`, `23 + 14 = 37`).
+- **Soroban Kids Quiz Mode & Video Tab:** Difficulty levels (`Easy 1–9`, `Medium 10–99`, `Pro 100–999`) with live score & streak counter, plus a responsive `youtube-nocookie.com` video lesson playlist powered by database modules.
+- **Session Authentication (`includes/auth.php`, `login.php`, `logout.php`):** Role-based Student & Admin login with `password_hash()` / `password_verify()`, session regeneration, and CSRF protection.
+- **Student Classroom Portal (`portal.php`):** Displays approved batches, 1-click Daily Zoom Live Class link, Batch WhatsApp Group button, course completion progress bar (`lesson_progress` table), and module-by-module YouTube video classroom.
+- **Teacher Admin Dashboard (`admin.php`):** Overview metrics, 1-click admission Approve/Reject with automatic student account generation and WhatsApp credential share button, live Zoom/WhatsApp batch link editor, module & recorded YouTube lesson creator, and course fee updater.
+- Updated `database/schema.sql` with `lesson_progress`, enrollment `user_id` linking, sample Zoom/WhatsApp/YouTube data, and seeded Admin & Student demo accounts.
+
+---
+
 ## [Sprint 2] — 2026-12-30
 ### Added
 - Production MySQL/MariaDB schema and seed data in `database/schema.sql` (`users`, `courses`, `course_modules`, `module_lessons`, `batches`, `enrollments`).

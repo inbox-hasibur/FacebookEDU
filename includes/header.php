@@ -1,12 +1,15 @@
 <?php
 require_once __DIR__ . '/i18n.php';
+require_once __DIR__ . '/auth.php';
 
-$lang = fbedu_lang();
-$site = fbedu_config('site_name', 'FacebookEDU');
-$title = isset($pageTitle) ? "$pageTitle — $site" : $site;
-$desc = $pageDesc ?? fbedu_config('tagline_bn');
+$lang   = fbedu_lang();
+$site   = fbedu_config('site_name', 'FacebookEDU');
+$title  = isset($pageTitle) ? "$pageTitle — $site" : $site;
+$desc   = $pageDesc ?? fbedu_config('tagline_bn');
 $active = $activePage ?? 'home';
-$wa = wa_url();
+$user   = auth_user();
+$portalHref  = $user ? ($user['role'] === 'admin' ? 'admin.php' : 'portal.php') : 'login.php';
+$portalLabel = $user ? ($user['role'] === 'admin' ? 'Admin' : 'ক্লাসরুম') : 'পোর্টাল';
 ?>
 <!DOCTYPE html>
 <html lang="<?= e($lang) ?>">
@@ -41,7 +44,7 @@ $wa = wa_url();
 
             <div class="topbar-right">
                 <button type="button" class="lang-btn" id="langToggle" data-lang="<?= e($lang) ?>" data-i18n="lang_btn"><?= e(t('lang_btn')) ?></button>
-                <a href="<?= e($wa) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-sm desk-only" data-i18n="nav_cta"><?= e(t('nav_cta')) ?></a>
+                <a href="<?= e($portalHref) ?>" class="btn btn-dark btn-sm" id="headerPortalBtn"><?= e($portalLabel) ?></a>
             </div>
         </div>
     </header>

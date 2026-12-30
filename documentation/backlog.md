@@ -20,15 +20,15 @@
 - [x] Instant admission reference code (`FE-YYMM-XXXX`), seat decrement, and pre-filled WhatsApp confirmation flow
 
 ## Sprint 3 — Interactive Hand-Abacus Lab & Video Learning
-- [ ] Upgrade Abacus Lab (`abacus.php`) with dedicated tabs: Soroban Trainer, Hand-Abacus Animator, and Video Lessons
-- [ ] Build interactive 0–99 Hand-Abacus (Finger Math) animated visualizer showing left hand (tens 10–90) and right hand (ones 1–9)
-- [ ] Add step-by-step animated counting & addition walkthroughs (e.g., `1..9`, `4 + 5 = 9`, `23 + 14 = 37`) with voice guidance
-- [ ] Add Kids Abacus Quiz Mode with score streak and difficulty levels (Easy 1–9, Medium 10–99, Pro 100–999)
-- [ ] Integrate responsive Unlisted YouTube video lesson player section inside Abacus Lab
+- [x] Upgrade Abacus Lab (`abacus.php`) with dedicated tabs: Hand-Abacus Animator, Soroban & Quiz, and Video Lessons
+- [x] Build interactive 0–99 Hand-Abacus (Finger Math) animated visualizer showing left hand (tens 10–90) and right hand (ones 1–9)
+- [x] Add step-by-step animated counting & addition walkthroughs (`1..9`, `4 + 5 = 9`, `23 + 14 = 37`) with voice guidance
+- [x] Add Kids Soroban Quiz Mode with score streak and difficulty levels (Easy 1–9, Medium 10–99, Pro 100–999)
+- [x] Integrate responsive Unlisted YouTube video lesson player section inside Abacus Lab
 
 ## Sprint 4 — Student Portal & Teacher Admin Dashboard
-- [ ] Secure session authentication (`login.php`, `logout.php`) with `password_hash()` / `password_verify()` for Students & Admin
-- [ ] Student Classroom Portal (`portal.php`): enrolled batches, 1-click Today's Live Zoom Link, Batch WhatsApp Group link
-- [ ] Module-by-module recorded video classroom player (Unlisted YouTube embeds) with per-lesson completion tracking
-- [ ] Teacher Admin Dashboard (`admin/`): approve/reject pending admissions and auto-create/link student portal accounts
-- [ ] Admin CRUD for Courses, Batches (update daily Zoom & WhatsApp links in seconds), Modules, and Recorded Lesson URLs
+- [x] Secure session authentication (`login.php`, `logout.php`, `includes/auth.php`) with `password_hash()` / `password_verify()` for Students & Admin
+- [x] Student Classroom Portal (`portal.php`): enrolled batches, 1-click Today's Live Zoom Link, Batch WhatsApp Group link
+- [x] Module-by-module recorded video classroom player (Unlisted YouTube embeds) with per-lesson completion tracking (`lesson_progress`)
+- [x] Teacher Admin Dashboard (`admin.php`): approve/reject pending admissions with automatic student portal account creation & WhatsApp login share
+- [x] Admin management for Batches (update daily Zoom & WhatsApp links), Modules, Recorded YouTube Lesson URLs, and Course Fees
