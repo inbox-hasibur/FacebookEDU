@@ -1,0 +1,10 @@
+# Local & live database credentials and local dev SQLite DB (never commit)
+config/db.php
+database/local.sqlite
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

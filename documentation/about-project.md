@@ -1,0 +1,71 @@
+# About FacebookEDU
+
+## 1. Project Concept
+FacebookEDU is a lightweight, bilingual (Bangla+ default with instant English toggle) online academy platform built for an educator transitioning from traditional school teaching and private Zoom tutoring into structured online courses.
+
+The academy focuses on young learners (ages 5–14 / Class 1–8) across four core tracks:
+- **Handwriting Improvement (25 Days):** Bangla, English, Math numerals, Arabic script, and neat exam page presentation.
+- **Kids Drawing Course (7 Days):** Freehand line control, shapes, scenery, and pencil grip strength.
+- **English + Math Basic Course (Monthly, Class 3–8):** Small-batch private-care tutoring for grammar, reading, and math fundamentals.
+- **Abacus & Hand-Abacus Math (Interactive + Video):** Japanese Soroban bead counting and animated finger-math techniques.
+
+---
+
+## 2. Problem Statement
+- **Scattered Zoom & WhatsApp Workflow:** Running live Zoom Pro meetings and sharing recordings manually in chats causes students and parents to lose class links and miss revision videos.
+- **No Structured Curriculum Preview:** Parents inquiring on Facebook or WhatsApp cannot easily compare course durations (7-day, 25-day, monthly), fees, batch seats, or module syllabi in one place.
+- **Lack of Interactive Practice:** Young kids learning handwriting and abacus benefit from visual hooks (Before/After khata comparisons and playable Soroban/Hand-Abacus tools) rather than static text posts.
+- **Low-Cost Hosting Constraints:** The platform must run reliably on free PHP/MySQL shared hosting (InfinityFree) without Node build steps, heavy frameworks, or direct video storage limits.
+
+---
+
+## 3. Solution
+A clean, minimal, mobile-first PHP + MySQL web platform designed around parent trust and thumb-friendly 1-tap navigation:
+- **Visual Engagement:** Interactive Day 1 vs Day 25 Before/After khata comparison slider and a realistic walnut Soroban Abacus with Bangla numerals, step-by-step math display (`৪ + ৫ = ৯`), wooden bead click sound, and clear voice feedback.
+- **Database-Driven Courses & Admission:** Filterable course catalog (Category, Duration, Fee), dedicated Course Detail pages with Module-by-Module syllabi, live open-batch seat counts, and a CSRF-protected Online Admission Form (bKash/Nagad/Pay Later) with instant reference codes and pre-filled WhatsApp confirmation.
+- **Smart Media Strategy:** Static UI assets stay ultra-light locally; large student photos use Cloudinary URLs and Zoom recordings embed via Unlisted YouTube inside student modules.
+- **Automated Deployment:** Pushing to GitHub `main` automatically deploys to InfinityFree `/htdocs/` via GitHub Actions FTP sync.
+
+---
+
+## 4. Tech Stack
+- **Frontend:** Semantic HTML5, Single Lean Vanilla CSS (`assets/css/style.css`), Single Vanilla JS (`assets/js/app.js`), Web Audio API + SpeechSynthesis API.
+- **Backend:** Pure PHP 8.x (zero framework overhead, 100% InfinityFree compatible) with PDO prepared statements and session CSRF protection.
+- **Database:** MySQL / MariaDB (`database/schema.sql`) on InfinityFree VistaPanel; automatic zero-config SQLite fallback (`database/local.sqlite`) for local development.
+- **Media:** Local SVG/PNG core assets, optional Cloudinary URLs (`config/site.php`), Unlisted YouTube embeds for recorded lessons.
+- **Deployment & CI/CD:** InfinityFree shared hosting + GitHub Actions (`SamKirkland/FTP-Deploy-Action`).
+
+---
+
+## 5. System Architecture
+```text
+FacebookEDU/
+├── AGENT.md                      # Agent workflow, doc sync & git rules
+├── DEPLOY_INFINITYFREE.md        # InfinityFree FTP & MySQL setup guide
+├── .github/workflows/deploy.yml  # Auto-deploy main branch to /htdocs/
+├── .htaccess                     # UTF-8, security rules, static caching
+├── config/
+│   ├── site.php                  # Brand name, WhatsApp, teacher & media config
+│   └── db.example.php            # Template for live InfinityFree MySQL config
+├── database/
+│   └── schema.sql                # Production MySQL schema & seed data
+├── documentation/
+│   ├── about-project.md          # Concept, problem, solution, stack & architecture
+│   ├── backlog.md                # Feature & sprint progress tracker
+│   └── changelog.md              # Incremental release history
+├── includes/
+│   ├── db.php                    # Dual-mode PDO (MySQL prod / SQLite local)
+│   ├── i18n.php                  # Bangla+ / English copy & formatters
+│   ├── header.php                # Sticky top bar & single CSS include
+│   ├── footer.php                # Footer & 1-tap mobile bottom icon nav
+│   └── soroban.php               # Reusable 4-column walnut Soroban component
+├── assets/
+│   ├── css/style.css             # Single minimal design system stylesheet
+│   ├── js/app.js                 # Single client script (i18n, slider, Soroban, forms)
+│   └── images/                   # Khata before/after PNGs, studio SVG, favicon
+├── index.php                     # Landing page (Hero, Slider, Courses, Soroban)
+├── courses.php                   # DB-powered filterable catalog
+├── course.php                    # Course details, syllabus, batches & admission form
+├── abacus.php                    # Interactive Soroban & Hand-Abacus Lab
+└── about.php                     # Teacher story & FAQ
+```

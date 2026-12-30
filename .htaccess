@@ -1,0 +1,26 @@
+# Apache configuration for InfinityFree (/htdocs)
+AddDefaultCharset UTF-8
+
+# Prevent directory browsing
+Options -Indexes
+
+# Block direct HTTP access to sensitive config, SQL, and database files
+<FilesMatch "\.(sql|sqlite)$|^(db\.php|db\.example\.php|site\.php)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Protect hidden files (.git, .env, etc.)
+    RewriteRule "(^|/)\." - [F]
+</IfModule>
+
+# Lightweight caching for static assets
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/jpeg "access plus 30 days"
+</IfModule>
