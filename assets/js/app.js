@@ -456,7 +456,7 @@
         } else {
           uhCtx.globalCompositeOperation = 'source-over';
           uhCtx.strokeStyle = '#000';
-          uhCtx.lineWidth = Math.max(16, s.w + 10) * scale;
+          uhCtx.lineWidth = Math.max(26, s.w + 18) * scale;
         }
         uhCtx.beginPath();
         uhCtx.moveTo(s.pts[0].x * scale, s.pts[0].y * scale);
@@ -497,10 +497,10 @@
         return;
       }
 
-      // Build centerline checkpoints on a fine grid along the glyph strokes
+      // Build centerline checkpoints on a clean grid along the glyph strokes
       const bw = Math.max(1, maxX - minX + 1);
       const bh = Math.max(1, maxY - minY + 1);
-      const cell = Math.max(6, Math.min(11, Math.round(bh / 6)));
+      const cell = Math.max(8, Math.min(13, Math.round(bh / 5)));
       let totalCp = 0, hitCp = 0;
 
       for (let gy = minY; gy <= maxY; gy += cell) {
@@ -510,12 +510,12 @@
           const xEnd = Math.min(maxX, gx + cell - 1);
           for (let y = gy; y <= yEnd; y++) {
             for (let x = gx; x <= xEnd; x++) {
-              if (td[(y * sw + x) * 4 + 3] > 45) {
+              if (td[(y * sw + x) * 4 + 3] > 55) {
                 sumX += x; sumY += y; cnt++;
               }
             }
           }
-          if (cnt >= 4) {
+          if (cnt >= 6) {
             totalCp++;
             const cx = Math.round(sumX / cnt);
             const cy = Math.round(sumY / cnt);
@@ -527,7 +527,7 @@
       const cpRatio = totalCp > 0 ? hitCp / totalCp : 0;
       const precision = onHaloPx / userPx;
       const pct = Math.min(100, Math.round(cpRatio * 100));
-      const passed = cpRatio >= 0.88 && precision >= 0.45;
+      const passed = cpRatio >= 0.78 && precision >= 0.42;
 
       if (matchFill) {
         matchFill.style.width = `${pct}%`;
