@@ -419,7 +419,7 @@
       ctx.drawImage(inkCanvas, 0, 0, w, h);
     };
 
-    // Zone-aware pixel trace accuracy evaluator (requires completing ALL parts of a letter/word)
+    // Centerline checkpoint line-trace scorer (no thick fill required, yet catches any missed stroke!)
     const evaluateTrace = () => {
       if (completeTimer) { clearTimeout(completeTimer); completeTimer = null; }
       const g = currentGuide();
@@ -437,74 +437,97 @@
       const sh = Math.round(h * scale);
 
       const mk = () => { const c = document.createElement('canvas'); c.width = sw; c.height = sh; return c; };
-      const cTarget = mk(), cHalo = mk(), cUser = mk(), cUserWide = mk();
-      const tCtx = cTarget.getContext('2d'), hCtx = cHalo.getContext('2d'), uCtx = cUser.getContext('2d'), uwCtx = cUserWide.getContext('2d');
+      const cTarget = mk(), cHalo = mk(), cUser = mk(), cUserHit = mk();
+      const tCtx = cTarget.getContext('2d'), hCtx = cHalo.getContext('2d'), uCtx = cUser.getContext('2d'), uhCtx = cUserHit.getContext('2d');
 
       tCtx.scale(scale, scale); drawGuideText(tCtx, g, w, h, '#000', 0);
-      hCtx.scale(scale, scale); drawGuideText(hCtx, g, w, h, '#000', 22);
+      hCtx.scale(scale, scale); drawGuideText(hCtx, g, w, h, '#000', 26);
       renderStrokesToLayer(uCtx, '#000', scale, 1);
-      renderStrokesToLayer(uwCtx, '#000', scale, 1.65);
+      // Moderate trace corridor so a single clean line along the stroke hits checkpoints without bleeding across gaps
+      uhCtx.lineCap = 'round';
+      uhCtx.lineJoin = 'round';
+      for (const s of strokes) {
+        if (s.pts.length < 2) continue;
+        uhCtx.save();
+        if (s.tool === 'eraser') {
+          uhCtx.globalCompositeOperation = 'destination-out';
+          uhCtx.strokeStyle = 'rgba(0,0,0,1)';
+          uhCtx.lineWidth = s.w * 1.9 * scale;
+        } else {
+          uhCtx.globalCompositeOperation = 'source-over';
+          uhCtx.strokeStyle = '#000';
+          uhCtx.lineWidth = Math.max(16, s.w + 10) * scale;
+        }
+        uhCtx.beginPath();
+        uhCtx.moveTo(s.pts[0].x * scale, s.pts[0].y * scale);
+        for (let i = 1; i < s.pts.length - 1; i++) {
+          const mx = ((s.pts[i].x + s.pts[i + 1].x) / 2) * scale;
+          const my = ((s.pts[i].y + s.pts[i + 1].y) / 2) * scale;
+          uhCtx.quadraticCurveTo(s.pts[i].x * scale, s.pts[i].y * scale, mx, my);
+        }
+        const last = s.pts[s.pts.length - 1];
+        uhCtx.lineTo(last.x * scale, last.y * scale);
+        uhCtx.stroke();
+        uhCtx.restore();
+      }
 
       const td = tCtx.getImageData(0, 0, sw, sh).data;
       const hd = hCtx.getImageData(0, 0, sw, sh).data;
       const ud = uCtx.getImageData(0, 0, sw, sh).data;
-      const uwd = uwCtx.getImageData(0, 0, sw, sh).data;
+      const uhd = uhCtx.getImageData(0, 0, sw, sh).data;
 
-      // First pass: bounding box of target + global coverage & precision
-      let targetPx = 0, coveredPx = 0, userPx = 0, onHaloPx = 0;
-      let minX = sw, minY = sh, maxX = 0, maxY = 0;
+      // Bounding box + precision check (blocks messy scribbling outside the letter)
+      let minX = sw, minY = sh, maxX = 0, maxY = 0, targetPx = 0, userPx = 0, onHaloPx = 0;
       for (let y = 0; y < sh; y++) {
         for (let x = 0; x < sw; x++) {
           const i = (y * sw + x) * 4 + 3;
-          const isT = td[i] > 45;
-          const isH = hd[i] > 30;
-          const isU = ud[i] > 40;
-          const isUW = uwd[i] > 40;
-          if (isT) {
+          if (td[i] > 45) {
             targetPx++;
             if (x < minX) minX = x; if (x > maxX) maxX = x;
             if (y < minY) minY = y; if (y > maxY) maxY = y;
-            if (isUW) coveredPx++;
           }
-          if (isU) { userPx++; if (isH) onHaloPx++; }
+          if (ud[i] > 40) {
+            userPx++;
+            if (hd[i] > 30) onHaloPx++;
+          }
         }
       }
-      if (targetPx < 15 || userPx < 12) {
+      if (targetPx < 15 || userPx < 10) {
         if (matchFill) matchFill.style.width = '0%';
         return;
       }
 
-      // Second pass: 3x3 zone coverage inside the glyph's bounding box so missing a crossbar or leg fails!
+      // Build centerline checkpoints on a fine grid along the glyph strokes
       const bw = Math.max(1, maxX - minX + 1);
       const bh = Math.max(1, maxY - minY + 1);
-      const zTot = new Array(9).fill(0);
-      const zCov = new Array(9).fill(0);
-      for (let y = minY; y <= maxY; y++) {
-        const zy = Math.min(2, Math.floor(((y - minY) / bh) * 3));
-        for (let x = minX; x <= maxX; x++) {
-          const i = (y * sw + x) * 4 + 3;
-          if (td[i] > 45) {
-            const zx = Math.min(2, Math.floor(((x - minX) / bw) * 3));
-            const zi = zy * 3 + zx;
-            zTot[zi]++;
-            if (uwd[i] > 40) zCov[zi]++;
+      const cell = Math.max(6, Math.min(11, Math.round(bh / 6)));
+      let totalCp = 0, hitCp = 0;
+
+      for (let gy = minY; gy <= maxY; gy += cell) {
+        for (let gx = minX; gx <= maxX; gx += cell) {
+          let sumX = 0, sumY = 0, cnt = 0;
+          const yEnd = Math.min(maxY, gy + cell - 1);
+          const xEnd = Math.min(maxX, gx + cell - 1);
+          for (let y = gy; y <= yEnd; y++) {
+            for (let x = gx; x <= xEnd; x++) {
+              if (td[(y * sw + x) * 4 + 3] > 45) {
+                sumX += x; sumY += y; cnt++;
+              }
+            }
+          }
+          if (cnt >= 4) {
+            totalCp++;
+            const cx = Math.round(sumX / cnt);
+            const cy = Math.round(sumY / cnt);
+            if (uhd[(cy * sw + cx) * 4 + 3] > 35) hitCp++;
           }
         }
       }
-      let activeZones = 0, passedZones = 0;
-      for (let zi = 0; zi < 9; zi++) {
-        if (zTot[zi] >= Math.max(8, targetPx * 0.045)) {
-          activeZones++;
-          if (zCov[zi] / zTot[zi] >= 0.55) passedZones++;
-        }
-      }
 
-      const coverage = coveredPx / targetPx;
+      const cpRatio = totalCp > 0 ? hitCp / totalCp : 0;
       const precision = onHaloPx / userPx;
-      const zoneRatio = activeZones > 0 ? passedZones / activeZones : coverage;
-      const pct = Math.min(100, Math.round((coverage * 0.55 + zoneRatio * 0.30 + precision * 0.15) * 100));
-      const allPartsDone = activeZones === 0 || passedZones === activeZones;
-      const passed = coverage >= 0.78 && precision >= 0.50 && allPartsDone;
+      const pct = Math.min(100, Math.round(cpRatio * 100));
+      const passed = cpRatio >= 0.88 && precision >= 0.45;
 
       if (matchFill) {
         matchFill.style.width = `${pct}%`;
@@ -512,8 +535,8 @@
       }
       if (matchStatus) {
         matchStatus.textContent = passed
-          ? (isBnUi() ? `✓ দারুণ! সম্পূর্ণ হয়েছে (${toBn(pct)}%)` : `✓ Complete (${pct}%)`)
-          : (isBnUi() ? `ট্রেস অগ্রগতি: ${toBn(pct)}% · বাকি অংশ সম্পূর্ণ করুন` : `Progress: ${pct}% · Finish all strokes`);
+          ? (isBnUi() ? `✓ দারুণ! লাইন ট্রেস সম্পূর্ণ (${toBn(pct)}%)` : `✓ Complete (${pct}%)`)
+          : (isBnUi() ? `লাইন ট্রেস: ${toBn(pct)}% · বাকি লাইনগুলো সম্পূর্ণ করুন` : `Line trace: ${pct}% · Trace remaining lines`);
       }
 
       if (passed) {
