@@ -61,12 +61,30 @@ require __DIR__ . '/includes/header.php';
             </form>
 
             <div class="demo-creds">
-                <strong>ডেমো লগইন (টেস্টের জন্য):</strong>
+                <strong>ডেমো লগইন (এক ক্লিকে অটো-ফিল):</strong>
+                <div class="demo-btns">
+                    <button type="button" class="btn btn-soft demo-fill-btn" data-id="01711111111" data-pass="student123">Student Demo</button>
+                    <button type="button" class="btn btn-soft demo-fill-btn" data-id="01700000000" data-pass="admin123">Admin Demo</button>
+                </div>
                 <div><span>Student:</span> <code>01711111111</code> / <code>student123</code></div>
-                <div><span>Admin (Apu):</span> <code>01700000000</code> / <code>admin123</code></div>
+                <div><span>Admin:</span> <code>01700000000</code> / <code>admin123</code></div>
             </div>
         </div>
     </div>
 </section>
+
+<script>
+document.querySelectorAll('.demo-fill-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var idInput = document.getElementById('loginIdentifier');
+        var passInput = document.getElementById('loginPassword');
+        if (idInput && passInput) {
+            idInput.value = btn.getAttribute('data-id') || '';
+            passInput.value = btn.getAttribute('data-pass') || '';
+            document.getElementById('loginSubmitBtn')?.focus();
+        }
+    });
+});
+</script>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>

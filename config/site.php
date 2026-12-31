@@ -16,7 +16,7 @@ return [
     'tagline_en'        => 'Handwriting, Drawing, Academic & Abacus Academy',
     'tagline_bn'        => 'হাতের লেখা, ড্রয়িং, একাডেমিক ও অ্যাবাকাস একাডেমি',
 
-    // Teacher / Instructor profile (update with Apu's real name & Cloudinary photo URL)
+    // Teacher / Instructor profile (update with the lead educator's real name & Cloudinary photo URL)
     'teacher_name_en'   => 'Lead Educator & Founder',
     'teacher_name_bn'   => 'প্রধান শিক্ষিকা ও প্রতিষ্ঠাতা',
     'teacher_photo_url' => '', // Optional Cloudinary URL; defaults to custom illustrated studio

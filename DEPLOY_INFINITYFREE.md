@@ -60,5 +60,5 @@ return [
 2. Visit **`https://facebookedu.page.gd/login.php`** and log in as Admin:
    - Phone: `01700000000`
    - Password: `admin123`
-3. Go to **Admin -> কোর্স ফি -> অ্যাডমিন পাসওয়ার্ড পরিবর্তন করুন** and set Apu's real secret password immediately!
-4. Update Apu's real WhatsApp number and name in `config/site.php` on GitHub — and watch GitHub Actions auto-deploy it live!
+3. Go to **Admin -> কোর্স ফি -> অ্যাডমিন পাসওয়ার্ড পরিবর্তন করুন** and set the real secret password immediately!
+4. Update the lead educator's real WhatsApp number and name in `config/site.php` on GitHub — and watch GitHub Actions auto-deploy it live!
