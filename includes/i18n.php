@@ -187,7 +187,7 @@ function wa_url(string $msg = 'Assalamu Alaikum, আমি কোর্স ও �
 function brand_logo_svg(int $size = 38): string
 {
     $site = e(fbedu_config('site_name', 'FacebookEDU'));
-    return '<img src="assets/images/logo.png?v=6" alt="' . $site . '" width="' . $size . '" height="' . $size . '" class="brand-logo-img">';
+    return '<img src="assets/images/logo.png?v=7" alt="' . $site . '" width="' . $size . '" height="' . $size . '" class="brand-logo-img">';
 }
 
 function course_image(string $cat): string

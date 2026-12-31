@@ -148,45 +148,85 @@ $wa      = wa_url();
         </div>
 
         <div class="khata-pad-card" id="khataPadCard">
-            <!-- Category Filter Row -->
+            <!-- Organized Top Filter Bar (Language Dropdown + Progressive Level Dropdown) -->
             <div class="khata-toolbar">
-                <div class="chips" style="margin-top:0;" role="tablist" aria-label="Handwriting language category">
-                    <button type="button" class="chip active" data-khata-cat="mix"><?= fbedu_lang() === 'bn' ? 'সব (Mix)' : 'All (Mix)' ?></button>
-                    <button type="button" class="chip" data-khata-cat="bn"><?= fbedu_lang() === 'bn' ? 'বাংলা' : 'Bangla' ?></button>
-                    <button type="button" class="chip" data-khata-cat="en">English</button>
-                    <button type="button" class="chip" data-khata-cat="ar"><?= fbedu_lang() === 'bn' ? 'আরবি' : 'Arabic' ?></button>
-                    <button type="button" class="chip" data-khata-cat="math"><?= fbedu_lang() === 'bn' ? 'সংখ্যা (Math)' : 'Numbers' ?></button>
-                    <button type="button" class="chip" data-khata-cat="free"><?= fbedu_lang() === 'bn' ? 'ফাঁকা খাতা' : 'Free Pad' ?></button>
+                <div class="khata-selects">
+                    <label class="khata-select-grp">
+                        <span><?= fbedu_lang() === 'bn' ? 'বিষয়' : 'Subject' ?></span>
+                        <select id="khataCatSelect" class="select-sm" aria-label="Practice language">
+                            <option value="mix" selected><?= fbedu_lang() === 'bn' ? 'সব (Mix)' : 'All (Mix)' ?></option>
+                            <option value="bn"><?= fbedu_lang() === 'bn' ? 'বাংলা (Bangla)' : 'Bangla' ?></option>
+                            <option value="en">English</option>
+                            <option value="ar"><?= fbedu_lang() === 'bn' ? 'আরবি (Arabic)' : 'Arabic' ?></option>
+                            <option value="math"><?= fbedu_lang() === 'bn' ? 'সংখ্যা (Math)' : 'Numbers (Math)' ?></option>
+                            <option value="free"><?= fbedu_lang() === 'bn' ? 'ফাঁকা খাতা (Free)' : 'Free Notebook' ?></option>
+                        </select>
+                    </label>
+
+                    <label class="khata-select-grp" id="khataLevelWrap">
+                        <span><?= fbedu_lang() === 'bn' ? 'লেভেল' : 'Level' ?></span>
+                        <select id="khataLevelSelect" class="select-sm" aria-label="Practice difficulty level">
+                            <option value="1" selected><?= fbedu_lang() === 'bn' ? 'Level 1 · একক বর্ণ' : 'Level 1 · 1 Letter' ?></option>
+                            <option value="2"><?= fbedu_lang() === 'bn' ? 'Level 2 · ২ অক্ষর' : 'Level 2 · 2 Letters' ?></option>
+                            <option value="3"><?= fbedu_lang() === 'bn' ? 'Level 3 · ছোট শব্দ' : 'Level 3 · Words' ?></option>
+                            <option value="4"><?= fbedu_lang() === 'bn' ? 'Level 4 · ছোট বাক্য' : 'Level 4 · Sentences' ?></option>
+                        </select>
+                    </label>
                 </div>
 
                 <div class="khata-actions">
-                    <select id="khataPenSize" class="select-sm" aria-label="Pen thickness">
-                        <option value="5"><?= fbedu_lang() === 'bn' ? 'চিকন কলম' : 'Fine Pen' ?></option>
-                        <option value="8" selected><?= fbedu_lang() === 'bn' ? 'মাঝারি কলম' : 'Medium Pen' ?></option>
-                        <option value="12"><?= fbedu_lang() === 'bn' ? 'মোটা কলম' : 'Bold Pen' ?></option>
-                    </select>
-                    <button type="button" class="btn btn-ghost btn-sm" id="khataUndoBtn">Undo</button>
-                    <button type="button" class="btn btn-ghost btn-sm" id="khataClearBtn"><?= fbedu_lang() === 'bn' ? 'মুছুন' : 'Clear' ?></button>
-                    <button type="button" class="btn btn-ghost btn-sm" id="khataNextBtn"><?= fbedu_lang() === 'bn' ? 'পরের বর্ণ' : 'Next' ?></button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="khataNextBtn"><?= fbedu_lang() === 'bn' ? 'পরেরটি' : 'Next' ?></button>
                     <button type="button" class="btn btn-dark btn-sm" id="khataSaveBtn"><?= fbedu_lang() === 'bn' ? 'PNG সেভ' : 'Save PNG' ?></button>
                 </div>
             </div>
 
-            <!-- Live Upcoming Letter Queue Strip (auto-advances one by one) -->
-            <div class="khata-queue-wrap" id="khataQueueWrap">
+            <!-- Scrollable Horizontal Level + Letter Queue Bar with < > Controls -->
+            <div class="khata-queue-shell" id="khataQueueWrap">
+                <span class="khata-lvl-pill" id="khataLvlBadge">LVL 1</span>
+                <button type="button" class="kq-nav-btn" id="khataScrollLeft" aria-label="Scroll left">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
                 <div class="khata-queue" id="khataQueueBar" aria-label="Practice letter sequence"></div>
+                <button type="button" class="kq-nav-btn" id="khataScrollRight" aria-label="Scroll right">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
             </div>
 
-            <!-- Main Workspace: Canvas + Completed Side Shelf -->
+            <!-- Main Workspace: Canvas + Bottom Pen/Eraser Dock + Completed Side Shelf -->
             <div class="khata-workspace">
                 <div>
                     <div class="khata-match-row" id="khataMatchRow">
-                        <span id="khataMatchStatus"><?= fbedu_lang() === 'bn' ? 'ধূসর বর্ণের ওপর সুন্দর করে ট্রেস করুন' : 'Trace neatly over the guide letter' ?></span>
+                        <span id="khataMatchStatus"><?= fbedu_lang() === 'bn' ? 'ধূসর বর্ণের ওপর সুন্দর করে ট্রেস করুন' : 'Trace neatly over the guide' ?></span>
                         <div class="khata-match-track"><div class="khata-match-fill" id="khataMatchFill"></div></div>
                     </div>
                     <div class="khata-canvas-wrap" id="khataCanvasWrap">
                         <canvas id="khataCanvas" class="khata-canvas" aria-label="Handwriting practice canvas"></canvas>
                         <div class="khata-toast" id="khataToast" hidden>✓ চমৎকার! +15 পয়েন্ট</div>
+                    </div>
+
+                    <!-- Clean Bottom Drawing Dock: Pen, Eraser, Radius Slider, Undo, Clear -->
+                    <div class="khata-bottom-dock">
+                        <div class="dock-tools">
+                            <button type="button" class="dock-btn active" id="khataToolPen" title="Pen Tool" aria-pressed="true">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+                                <span><?= fbedu_lang() === 'bn' ? 'কলম' : 'Pen' ?></span>
+                            </button>
+                            <button type="button" class="dock-btn" id="khataToolEraser" title="Eraser Tool" aria-pressed="false">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H7L3 16a2 2 0 0 1 0-2.83l9.9-9.9a2 2 0 0 1 2.83 0l5.44 5.44a2 2 0 0 1 0 2.83L13 20"/><path d="M6.5 13.5l5 5"/></svg>
+                                <span><?= fbedu_lang() === 'bn' ? 'ইরেজার' : 'Eraser' ?></span>
+                            </button>
+
+                            <label class="dock-radius" title="Pen / Eraser Radius">
+                                <span class="radius-preview-wrap"><i id="khataRadiusDot"></i></span>
+                                <input type="range" id="khataRadiusSlider" min="3" max="20" value="8" aria-label="Stroke radius">
+                                <small id="khataRadiusVal">8px</small>
+                            </label>
+                        </div>
+
+                        <div class="dock-actions">
+                            <button type="button" class="btn btn-ghost btn-xs" id="khataUndoBtn">Undo</button>
+                            <button type="button" class="btn btn-ghost btn-xs" id="khataClearBtn"><?= fbedu_lang() === 'bn' ? 'মুছুন' : 'Clear' ?></button>
+                        </div>
                     </div>
                 </div>
 
@@ -196,7 +236,7 @@ $wa      = wa_url();
                         <span id="khataShelfSub"><?= fbedu_lang() === 'bn' ? 'সবুজ হলে এখানে জমবে' : 'Saved here in green' ?></span>
                     </div>
                     <div class="khata-shelf-list" id="khataCompletedList">
-                        <div class="khata-shelf-empty" id="khataShelfEmpty"><?= fbedu_lang() === 'bn' ? 'বর্ণের ওপর ট্রেস শুরু করুন — মিললেই সবুজ হয়ে এখানে চলে আসবে!' : 'Trace the guide letter — once matched, it turns green and lands here!' ?></div>
+                        <div class="khata-shelf-empty" id="khataShelfEmpty"><?= fbedu_lang() === 'bn' ? 'বর্ণের ওপর ট্রেস শুরু করুন — মিললেই সবুজ হয়ে এখানে চলে আসবে!' : 'Trace the guide — once matched, it turns green and lands here!' ?></div>
                     </div>
                 </aside>
             </div>

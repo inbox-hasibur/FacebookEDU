@@ -2,6 +2,15 @@
 
 All notable incremental changes across sprints are tracked in this file.
 
+## [Practice Pad Levels, Eraser Dock, Scorer Fix & Blue Logo] — 2026-12-31
+### Added & Fixed
+- **Fixed Trace Completion Scorer (`assets/js/app.js`):** Resolved coordinate-scale mismatch in `evaluateTrace()` so neatly traced letters immediately reach completion threshold, turn green, award points, save to the side shelf, and auto-advance.
+- **Progressive Levels & Organized Dropdowns (`index.php`, `assets/js/app.js`, `assets/css/style.css`):** Replaced top filter pills with clean Subject (`Mix`, `বাংলা`, `English`, `আরবি`, `সংখ্যা`, `ফাঁকা খাতা`) and Level (`Level 1` 1-char -> `Level 2` 2-char -> `Level 3` words -> `Level 4` short sentences with auto-level-up) dropdowns, plus a scrollable queue bar with `LVL` badge and `<` / `>` buttons.
+- **Bottom Drawing Dock:** Added Pen & isolated-layer Eraser icon buttons (erasing ink without disturbing ruled lines or guide text) plus live stroke radius slider (`3px–20px`) with visual dot preview.
+- **New Facebook Blue `অ + Pen Nib` Logo (`assets/images/logo.png`, `favicon.png`):** Processed transparent rounded-square blue logo & favicon across header, footer, favicon, and schema (`?v=7`).
+
+---
+
 ## [Smart Practice Pad, New Logo & Anatomical Hands] — 2026-12-31
 ### Added & Improved
 - **Smart Gamified Handwriting Practice Pad (`index.php`, `assets/js/app.js`, `assets/css/style.css`):** Added language category sorting (`Mix`, `বাংলা`, `English`, `আরবি`, `সংখ্যা`, `ফাঁকা খাতা`), live top upcoming letter queue, pixel-based trace accuracy bar, green completion animation + chime + points/streak (`⭐ পয়েন্ট`, `✓ সম্পন্ন`, `🔥 স্ট্রিক`), completed green snapshot side shelf, and automatic advancement to the next letter.

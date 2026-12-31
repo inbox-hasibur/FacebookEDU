@@ -61,3 +61,5 @@
 - [x] Upgrade Smart Handwriting Practice Pad with Bangla/English/Arabic/Math/Mix/Free filters, pixel trace scoring, green completion highlight, points/streak, completed side shelf, and continuous auto-advancing queue
 - [x] Replace bar-style Hand Abacus with recognizable anatomical human Left & Right SVG hands (extended open fingers + curled folded fingers on palm)
 - [x] Expand auto-seeded Blog & Video library to 6 essential bilingual articles and free video guides across Handwriting, Drawing, and Abacus
+- [x] Upgrade Handwriting Practice Pad with Subject & Progressive Level dropdowns (Level 1 single letter -> Level 2 two chars -> Level 3 words -> Level 4 short sentences), scrollable `<` `>` queue bar with `LVL` badge, bottom Pen/Eraser/Radius dock, and fixed coordinate-aligned trace accuracy scoring
+- [x] Update official transparent Facebook Blue `অ + Pen Nib` logo & favicon (`assets/images/logo.png`, `favicon.png`) everywhere

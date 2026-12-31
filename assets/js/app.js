@@ -207,11 +207,18 @@
     syncPay();
   }
 
-  // ---------- 3B. Gamified Smart Handwriting Practice Pad (Bangla, English, Arabic, Math & Free) ----------
+  // ---------- 3B. Gamified Smart Handwriting Practice Pad (Levels 1-4, Dropdowns, Eraser, Fixed Scorer) ----------
   const khataCanvas = document.getElementById('khataCanvas');
   if (khataCanvas) {
     const ctx = khataCanvas.getContext('2d');
+    const inkCanvas = document.createElement('canvas');
+    const inkCtx = inkCanvas.getContext('2d');
+
     const wrapEl = document.getElementById('khataCanvasWrap');
+    const catSelect = document.getElementById('khataCatSelect');
+    const lvlSelect = document.getElementById('khataLevelSelect');
+    const lvlWrap = document.getElementById('khataLevelWrap');
+    const lvlBadge = document.getElementById('khataLvlBadge');
     const queueBar = document.getElementById('khataQueueBar');
     const queueWrap = document.getElementById('khataQueueWrap');
     const matchRow = document.getElementById('khataMatchRow');
@@ -223,19 +230,59 @@
     const streakEl = document.getElementById('khataStreak');
     const shelfList = document.getElementById('khataCompletedList');
     const shelfEmpty = document.getElementById('khataShelfEmpty');
+    const penBtn = document.getElementById('khataToolPen');
+    const eraserBtn = document.getElementById('khataToolEraser');
+    const radiusSlider = document.getElementById('khataRadiusSlider');
+    const radiusDot = document.getElementById('khataRadiusDot');
+    const radiusVal = document.getElementById('khataRadiusVal');
 
-    const DECKS = {
-      mix:  ['অ', 'A', '১', 'আ', 'b', 'ا', '২', 'ক', 'g', 'ب', '৩', 'খ', 'Good', 'ت', '৫', 'ম', '8'],
-      bn:   ['অ', 'আ', 'ই', 'ঈ', 'উ', 'এ', 'ক', 'খ', 'গ', 'ঘ', 'চ', 'জ', 'ত', 'ন', 'প', 'ব', 'ম', 'স'],
-      en:   ['A', 'B', 'C', 'D', 'E', 'a', 'b', 'd', 'e', 'g', 'm', 's', 'Good'],
-      ar:   ['ا', 'ب', 'ت', 'ث', 'ج', 'ح', 'د', 'ر', 'س', 'ش', 'ع', 'م'],
-      math: ['১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯', '1', '2', '3', '4', '5', '8'],
-      free: [''],
+    // Progressive Complexity Levels (1 Char -> 2 Chars -> Words -> Short Sentences)
+    const LEVEL_DECKS = {
+      bn: {
+        1: ['অ', 'আ', 'ই', 'ঈ', 'উ', 'ক', 'খ', 'গ', 'চ', 'ত', 'প', 'ব', 'ম', 'স'],
+        2: ['আম', 'বই', 'ফল', 'জল', 'ঘর', 'মন', 'দিন', 'ফুল', 'পাখ'],
+        3: ['কলম', 'পাখি', 'আকাশ', 'খাতা', 'সুন্দর', 'বাংলা', 'পড়া'],
+        4: ['আমি পড়ি।', 'সুন্দর লেখা।', 'ভালো থাকো।', 'বই পড়ি।'],
+      },
+      en: {
+        1: ['A', 'B', 'C', 'D', 'a', 'b', 'd', 'e', 'g', 'm', 's'],
+        2: ['Hi', 'Go', 'Me', 'No', 'Up', 'We', 'My', 'Be'],
+        3: ['Good', 'Book', 'Star', 'Neat', 'Pen', 'Read', 'Math'],
+        4: ['Good Job.', 'Read Daily.', 'Be Kind.', 'Write Neat.'],
+      },
+      ar: {
+        1: ['ا', 'ب', 'ت', 'ث', 'ج', 'ح', 'د', 'ر', 'س', 'ع', 'م'],
+        2: ['أب', 'أم', 'يد', 'فم', 'رب', 'حق'],
+        3: ['قلم', 'علم', 'نور', 'كتاب', 'سلام'],
+        4: ['بسم الله', 'الحمد لله', 'خير الناس'],
+      },
+      math: {
+        1: ['১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯', '1', '2', '3', '5', '8'],
+        2: ['১২', '২৫', '৩৭', '৪৮', '৬৯', '14', '27', '58', '90'],
+        3: ['১০০', '২৫০', '৪৭৫', '128', '365', '999'],
+        4: ['৪ + ৫ = ৯', '১০ + ২০ = ৩০', '5 + 4 = 9', '12 + 8 = 20'],
+      },
+    };
+
+    const getDeck = (c, lv) => {
+      if (c === 'free') return [''];
+      if (c !== 'mix') return LEVEL_DECKS[c]?.[lv] || LEVEL_DECKS.bn[1];
+      // Interleave Bangla, English, Arabic, Math for the chosen level
+      const sources = ['bn', 'en', 'math', 'ar'].map((k) => LEVEL_DECKS[k][lv] || []);
+      const out = [];
+      const maxLen = Math.max(...sources.map((s) => s.length));
+      for (let i = 0; i < maxLen; i++) {
+        sources.forEach((s) => { if (s[i]) out.push(s[i]); });
+      }
+      return out;
     };
 
     let cat = 'mix';
+    let level = 1;
+    let deck = getDeck(cat, level);
     let deckIdx = 0;
-    let penWidth = 8;
+    let tool = 'pen'; // 'pen' | 'eraser'
+    let strokeRadius = 8;
     let strokes = [];
     let currentStroke = null;
     let drawing = false;
@@ -243,7 +290,7 @@
     let points = 0, doneCount = 0, streak = 0;
     const completedSet = new Set();
 
-    const currentGuide = () => (DECKS[cat] && DECKS[cat][deckIdx]) ? DECKS[cat][deckIdx] : '';
+    const currentGuide = () => deck[deckIdx] || '';
     const isBnUi = () => document.documentElement.lang !== 'en';
     const kFmt = (n) => (isBnUi() ? toBn(n) : String(n));
 
@@ -255,19 +302,18 @@
 
     const renderQueue = () => {
       if (!queueBar) return;
-      if (cat === 'free') {
-        if (queueWrap) queueWrap.hidden = true;
-        if (matchRow) matchRow.hidden = true;
-        return;
-      }
-      if (queueWrap) queueWrap.hidden = false;
-      if (matchRow) matchRow.hidden = false;
-      const list = DECKS[cat] || [];
+      const isFree = cat === 'free';
+      if (queueWrap) queueWrap.hidden = isFree;
+      if (matchRow) matchRow.hidden = isFree;
+      if (lvlWrap) lvlWrap.hidden = isFree;
+      if (isFree) return;
+
+      if (lvlBadge) lvlBadge.textContent = `LVL ${level}`;
       queueBar.innerHTML = '';
-      list.forEach((ch, idx) => {
+      deck.forEach((ch, idx) => {
         const b = document.createElement('button');
         b.type = 'button';
-        const isDone = completedSet.has(`${cat}:${idx}`);
+        const isDone = completedSet.has(`${cat}:${level}:${idx}`);
         b.className = 'kq-item' + (idx === deckIdx ? ' current' : '') + (isDone ? ' done' : '');
         b.textContent = isDone ? `✓ ${ch}` : ch;
         b.addEventListener('click', () => {
@@ -280,28 +326,35 @@
       curBtn?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
     };
 
+    const guideFontSize = (text, w) => {
+      const len = [...text].length;
+      if (len <= 1) return 156;
+      if (len <= 2) return Math.min(132, w * 0.28);
+      if (len <= 5) return Math.min(96, w * 0.17);
+      return Math.min(64, Math.max(38, w * 0.095));
+    };
+
     const drawGuideText = (c, text, w, h, color, strokeW = 0) => {
       if (!text) return;
       c.save();
-      const fontSize = text.length > 2 ? Math.min(114, w * 0.19) : 162;
-      c.font = `700 ${fontSize}px "Hind Siliguri", "Plus Jakarta Sans", sans-serif`;
+      const fs = guideFontSize(text, w);
+      c.font = `700 ${fs}px "Hind Siliguri", "Plus Jakarta Sans", sans-serif`;
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       if (strokeW > 0) {
         c.lineWidth = strokeW;
         c.lineJoin = 'round';
         c.strokeStyle = color;
-        c.strokeText(text, w / 2, h / 2 + 8);
+        c.strokeText(text, w / 2, h / 2 + 6);
       }
       c.fillStyle = color;
-      c.fillText(text, w / 2, h / 2 + 8);
+      c.fillText(text, w / 2, h / 2 + 6);
       c.restore();
     };
 
     const drawKhataBg = (w, h) => {
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, w, h);
-
       ctx.strokeStyle = '#e5e7eb';
       ctx.lineWidth = 1;
       for (let y = 44; y < h; y += 44) {
@@ -314,23 +367,33 @@
       if (g) drawGuideText(ctx, g, w, h, celebrating ? 'rgba(22, 163, 74, 0.16)' : 'rgba(17, 24, 39, 0.09)');
     };
 
-    const renderStrokes = (targetCtx, strokeColor, scale = 1) => {
+    // Draw strokes onto an isolated transparent layer so Eraser never erases ruled lines/guides!
+    const renderStrokesToLayer = (targetCtx, strokeColor, coordScale = 1, widthBoost = 1) => {
       targetCtx.lineCap = 'round';
       targetCtx.lineJoin = 'round';
-      targetCtx.strokeStyle = strokeColor;
       for (const s of strokes) {
         if (s.pts.length < 2) continue;
-        targetCtx.lineWidth = s.w * scale;
+        targetCtx.save();
+        if (s.tool === 'eraser') {
+          targetCtx.globalCompositeOperation = 'destination-out';
+          targetCtx.strokeStyle = 'rgba(0,0,0,1)';
+          targetCtx.lineWidth = s.w * 1.9 * coordScale;
+        } else {
+          targetCtx.globalCompositeOperation = 'source-over';
+          targetCtx.strokeStyle = strokeColor;
+          targetCtx.lineWidth = Math.max(s.w * widthBoost, widthBoost > 1 ? 22 : s.w) * coordScale;
+        }
         targetCtx.beginPath();
-        targetCtx.moveTo(s.pts[0].x * scale, s.pts[0].y * scale);
+        targetCtx.moveTo(s.pts[0].x * coordScale, s.pts[0].y * coordScale);
         for (let i = 1; i < s.pts.length - 1; i++) {
-          const midX = ((s.pts[i].x + s.pts[i + 1].x) / 2) * scale;
-          const midY = ((s.pts[i].y + s.pts[i + 1].y) / 2) * scale;
-          targetCtx.quadraticCurveTo(s.pts[i].x * scale, s.pts[i].y * scale, midX, midY);
+          const midX = ((s.pts[i].x + s.pts[i + 1].x) / 2) * coordScale;
+          const midY = ((s.pts[i].y + s.pts[i + 1].y) / 2) * coordScale;
+          targetCtx.quadraticCurveTo(s.pts[i].x * coordScale, s.pts[i].y * coordScale, midX, midY);
         }
         const last = s.pts[s.pts.length - 1];
-        targetCtx.lineTo(last.x * scale, last.y * scale);
+        targetCtx.lineTo(last.x * coordScale, last.y * coordScale);
         targetCtx.stroke();
+        targetCtx.restore();
       }
     };
 
@@ -342,21 +405,32 @@
       if (khataCanvas.width !== w * dpr || khataCanvas.height !== h * dpr) {
         khataCanvas.width = w * dpr;
         khataCanvas.height = h * dpr;
+        inkCanvas.width = w * dpr;
+        inkCanvas.height = h * dpr;
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       drawKhataBg(w, h);
-      renderStrokes(ctx, celebrating ? '#16a34a' : '#111827', 1);
+
+      inkCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      inkCtx.clearRect(0, 0, w, h);
+      renderStrokesToLayer(inkCtx, celebrating ? '#16a34a' : '#111827', 1, 1);
+
+      ctx.drawImage(inkCanvas, 0, 0, w, h);
     };
 
-    // Pixel-accurate forgiving trace scorer (runs offscreen at compact 260px width for speed)
+    // Fixed coordinate-aligned pixel trace accuracy evaluator
     const evaluateTrace = () => {
       const g = currentGuide();
-      if (!g || celebrating || !strokes.length) return;
+      if (!g || celebrating) return;
+      if (!strokes.some((s) => s.tool === 'pen')) {
+        if (matchFill) matchFill.style.width = '0%';
+        return;
+      }
 
       const rect = khataCanvas.getBoundingClientRect();
       const w = Math.max(300, Math.round(rect.width));
       const h = Math.max(250, Math.round(rect.height));
-      const sw = 240;
+      const sw = 260;
       const scale = sw / w;
       const sh = Math.round(h * scale);
 
@@ -365,9 +439,10 @@
       const tCtx = cTarget.getContext('2d'), hCtx = cHalo.getContext('2d'), uCtx = cUser.getContext('2d'), uwCtx = cUserWide.getContext('2d');
 
       tCtx.scale(scale, scale); drawGuideText(tCtx, g, w, h, '#000', 0);
-      hCtx.scale(scale, scale); drawGuideText(hCtx, g, w, h, '#000', 28);
-      renderStrokes(uCtx, '#000', scale);
-      renderStrokes(uwCtx, '#000', scale * 2.1);
+      hCtx.scale(scale, scale); drawGuideText(hCtx, g, w, h, '#000', 30);
+      // Both user layers share EXACT same coordScale = scale; only widthBoost differs!
+      renderStrokesToLayer(uCtx, '#000', scale, 1);
+      renderStrokesToLayer(uwCtx, '#000', scale, 2.8);
 
       const td = tCtx.getImageData(0, 0, sw, sh).data;
       const hd = hCtx.getImageData(0, 0, sw, sh).data;
@@ -383,23 +458,27 @@
         if (isT) { targetPx++; if (isUW) coveredPx++; }
         if (isU) { userPx++; if (isH) onHaloPx++; }
       }
-      if (targetPx < 15 || userPx < 10) return;
+      if (targetPx < 15 || userPx < 10) {
+        if (matchFill) matchFill.style.width = '0%';
+        return;
+      }
 
       const coverage = coveredPx / targetPx;
       const precision = onHaloPx / userPx;
-      const pct = Math.min(100, Math.round((coverage * 0.65 + precision * 0.35) * 100));
+      const pct = Math.min(100, Math.round((coverage * 0.72 + precision * 0.28) * 100));
+      const passed = coverage >= 0.56 && precision >= 0.42;
 
       if (matchFill) {
         matchFill.style.width = `${pct}%`;
-        matchFill.classList.toggle('pass', coverage >= 0.44 && precision >= 0.36);
+        matchFill.classList.toggle('pass', passed);
       }
       if (matchStatus) {
         matchStatus.textContent = isBnUi()
           ? `ট্রেস অগ্রগতি: ${toBn(pct)}% · আরও একটু পূর্ণ করুন`
-          : `Trace progress: ${pct}% · Keep tracing`;
+          : `Trace progress: ${pct}% · Keep going`;
       }
 
-      if (coverage >= 0.44 && precision >= 0.36) {
+      if (passed) {
         completeLetter(pct);
       }
     };
@@ -409,23 +488,27 @@
       celebrating = true;
       redrawKhata();
       wrapEl?.classList.add('success');
-      const earned = pct >= 80 ? 20 : pct >= 65 ? 15 : 10;
+      const earned = (pct >= 82 ? 20 : pct >= 68 ? 15 : 10) + (level - 1) * 5;
       points += earned;
       doneCount++;
       streak++;
-      completedSet.add(`${cat}:${deckIdx}`);
+      completedSet.add(`${cat}:${level}:${deckIdx}`);
       updateScoreUI();
       playClick(true);
 
+      const isEndOfLevel = deckIdx >= deck.length - 1;
+      const nextLvlUp = isEndOfLevel && level < 4;
+
       if (toastEl) {
-        toastEl.textContent = isBnUi() ? `✓ দারুণ! +${toBn(earned)} পয়েন্ট` : `✓ Great! +${earned} pts`;
+        toastEl.textContent = nextLvlUp
+          ? (isBnUi() ? `🎉 Level ${toBn(level + 1)} আনলক! +${toBn(earned)}` : `🎉 Level ${level + 1} Unlocked! +${earned}`)
+          : (isBnUi() ? `✓ চমৎকার! +${toBn(earned)} পয়েন্ট` : `✓ Great! +${earned} pts`);
         toastEl.hidden = false;
       }
       if (matchStatus) {
-        matchStatus.textContent = isBnUi() ? `✓ চমৎকার হয়েছে! পরের বর্ণ আসছে...` : `✓ Nicely traced! Loading next...`;
+        matchStatus.textContent = isBnUi() ? `✓ দারুণ হয়েছে! পরেরটি আসছে...` : `✓ Awesome! Loading next...`;
       }
 
-      // Capture green snapshot thumbnail into the side Completed shelf
       if (shelfList) {
         if (shelfEmpty) shelfEmpty.hidden = true;
         const card = document.createElement('div');
@@ -443,10 +526,16 @@
 
       renderQueue();
       setTimeout(() => {
-        const list = DECKS[cat] || [''];
-        deckIdx = (deckIdx + 1) % list.length;
+        if (nextLvlUp) {
+          level++;
+          if (lvlSelect) lvlSelect.value = String(level);
+          deck = getDeck(cat, level);
+          deckIdx = 0;
+        } else {
+          deckIdx = (deckIdx + 1) % deck.length;
+        }
         resetForLetter();
-      }, 950);
+      }, 900);
     };
 
     const resetForLetter = () => {
@@ -465,6 +554,25 @@
       redrawKhata();
     };
 
+    const setTool = (nextTool) => {
+      tool = nextTool === 'eraser' ? 'eraser' : 'pen';
+      penBtn?.classList.toggle('active', tool === 'pen');
+      penBtn?.setAttribute('aria-pressed', String(tool === 'pen'));
+      eraserBtn?.classList.toggle('active', tool === 'eraser');
+      eraserBtn?.setAttribute('aria-pressed', String(tool === 'eraser'));
+      khataCanvas.style.cursor = tool === 'eraser' ? 'cell' : 'crosshair';
+    };
+
+    const syncRadiusUI = (val) => {
+      strokeRadius = Math.max(3, Math.min(20, +val || 8));
+      if (radiusVal) radiusVal.textContent = `${strokeRadius}px`;
+      if (radiusDot) {
+        const sz = Math.max(4, Math.min(16, strokeRadius));
+        radiusDot.style.width = `${sz}px`;
+        radiusDot.style.height = `${sz}px`;
+      }
+    };
+
     const getPt = (e) => {
       const r = khataCanvas.getBoundingClientRect();
       return { x: e.clientX - r.left, y: e.clientY - r.top };
@@ -477,7 +585,7 @@
       khataCanvas.setPointerCapture?.(e.pointerId);
       drawing = true;
       const p = getPt(e);
-      currentStroke = { w: penWidth, pts: [p, { x: p.x + 0.2, y: p.y + 0.2 }] };
+      currentStroke = { tool, w: strokeRadius, pts: [p, { x: p.x + 0.2, y: p.y + 0.2 }] };
       strokes.push(currentStroke);
       redrawKhata();
     });
@@ -498,23 +606,36 @@
     khataCanvas.addEventListener('pointerup', endDraw);
     khataCanvas.addEventListener('pointercancel', endDraw);
 
-    document.querySelectorAll('[data-khata-cat]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('[data-khata-cat]').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        cat = btn.dataset.khataCat || 'mix';
-        deckIdx = 0;
-        resetForLetter();
-      });
+    catSelect?.addEventListener('change', (e) => {
+      cat = e.target.value || 'mix';
+      deck = getDeck(cat, level);
+      deckIdx = 0;
+      resetForLetter();
     });
 
-    document.getElementById('khataPenSize')?.addEventListener('change', (e) => {
-      penWidth = Math.max(3, Math.min(16, +e.target.value || 8));
+    lvlSelect?.addEventListener('change', (e) => {
+      level = Math.max(1, Math.min(4, +e.target.value || 1));
+      deck = getDeck(cat, level);
+      deckIdx = 0;
+      resetForLetter();
     });
+
+    document.getElementById('khataScrollLeft')?.addEventListener('click', () => {
+      queueBar?.scrollBy({ left: -220, behavior: 'smooth' });
+    });
+    document.getElementById('khataScrollRight')?.addEventListener('click', () => {
+      queueBar?.scrollBy({ left: 220, behavior: 'smooth' });
+    });
+
+    penBtn?.addEventListener('click', () => setTool('pen'));
+    eraserBtn?.addEventListener('click', () => setTool('eraser'));
+    radiusSlider?.addEventListener('input', (e) => syncRadiusUI(e.target.value));
+
     document.getElementById('khataUndoBtn')?.addEventListener('click', () => {
       if (celebrating) return;
       strokes.pop();
       redrawKhata();
+      evaluateTrace();
     });
     document.getElementById('khataClearBtn')?.addEventListener('click', () => {
       if (celebrating) return;
@@ -523,18 +644,26 @@
       redrawKhata();
     });
     document.getElementById('khataNextBtn')?.addEventListener('click', () => {
-      const list = DECKS[cat] || [''];
-      deckIdx = (deckIdx + 1) % list.length;
+      if (deckIdx >= deck.length - 1 && level < 4 && cat !== 'free') {
+        level++;
+        if (lvlSelect) lvlSelect.value = String(level);
+        deck = getDeck(cat, level);
+        deckIdx = 0;
+      } else {
+        deckIdx = (deckIdx + 1) % deck.length;
+      }
       resetForLetter();
     });
     document.getElementById('khataSaveBtn')?.addEventListener('click', () => {
       const a = document.createElement('a');
-      a.download = `facebookedu-practice-${currentGuide() || 'khata'}.png`;
+      a.download = `facebookedu-practice-lvl${level}.png`;
       a.href = khataCanvas.toDataURL('image/png');
       a.click();
     });
 
     window.addEventListener('resize', redrawKhata);
+    syncRadiusUI(radiusSlider?.value || 8);
+    setTool('pen');
     updateScoreUI();
     resetForLetter();
   }
