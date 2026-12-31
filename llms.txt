@@ -8,9 +8,10 @@
 - [English + Math Basic Course](https://facebookedu.page.gd/course.php?slug=english-math-basic): Monthly small-group online tutoring for Class 3–8 covering English grammar, reading comprehension, arithmetic, fractions, algebra basics, and geometry. Fee: ৳1,200/month.
 - [Abacus & Hand-Abacus Math](https://facebookedu.page.gd/course.php?slug=abacus-hand-math): 25-day rapid mental arithmetic course teaching Japanese Soroban bead abacus and 0–99 Finger Math (Hand Abacus). Fee: ৳1,000 one-time. Ages 6–13.
 
-## Free Interactive Learning Tools
-- [3D Soroban & Hand-Abacus Practice Lab](https://facebookedu.page.gd/abacus.php): Free interactive 3D Three.js Soroban, 2D Soroban, 0–99 animated Hand Abacus, step-by-step animated number building guides, kids quiz mode, and bilingual Bangla/English voice readout.
+## Free Interactive Learning Tools & Content
+- [Soroban & Hand-Abacus Practice Lab](https://facebookedu.page.gd/abacus.php): Free interactive Soroban, 0–99 animated Hand Abacus, step-by-step animated number building guides, kids quiz mode, and bilingual Bangla/English voice readout.
 - [Online Handwriting Practice Pad](https://facebookedu.page.gd/#practice-pad): Free ruled notebook canvas for tracing Bangla and English letters directly in the browser and saving practice sheets.
+- [Blog & Free Video Posts](https://facebookedu.page.gd/blog.php): Practical handwriting improvement guides, Abacus techniques, and free YouTube demo classes.
 
 ## Key Topics & Common Searches Answered
 - How to improve kids handwriting in Bangla, English, and Arabic (হাতের লেখা সুন্দর করার উপায় ও ২৫ দিনের প্র্যাকটিস কোর্স)

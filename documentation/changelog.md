@@ -2,6 +2,15 @@
 
 All notable incremental changes across sprints are tracked in this file.
 
+## [Final Release — FB Blue Brand, Blog/Video CMS & Dashboard Redesign] — 2026-12-31
+### Added & Changed
+- **Custom Logo & Facebook Blue Theme (`assets/images/logo.png`, `favicon.png`, `assets/css/style.css`):** Processed transparent rounded-square custom logo & favicon and updated the 2-color design system to clean monochrome + Facebook Blue (`#1877F2` / `#084691`).
+- **Clean Standard Abacus Lab (`abacus.php`, `includes/soroban.php`, `assets/js/app.js`):** Removed experimental Three.js canvas (`soroban3d.js`) and rebuilt Hand Abacus as a crisp, standard animated Finger-Rack visualizer paired with the rounded FB Blue + slate Soroban (with 0–99 live sync and local `বাংলা | EN` voice toggle).
+- **Blog & Video Posts Hub (`blog.php`, `database/schema.sql`, `includes/db.php`, `index.php`):** Added auto-migrating `posts` table (works automatically on live MySQL & local SQLite), dedicated filterable Blog & Video page, single post view with `Article`/`VideoObject` schema, and homepage latest posts strip.
+- **Redesigned Student & Admin Dashboards (`portal.php`, `admin.php`):** Upgraded both portals to a clean sidebar workspace shell; added Student tabs (`ক্লাসরুম`, `রুটিন ও গ্রুপ`, `অ্যাকাউন্ট ও পাসওয়ার্ড`) and Admin CMS tabs (`ভর্তি আবেদন`, `Zoom ও ব্যাচ`, `মডিউল ও ভিডিও`, `ব্লগ ও ভিডিও পোস্ট`, `শিক্ষার্থী তালিকা`, `কোর্স ফি ও সেটিংস`).
+
+---
+
 ## [Sprint 6 — 3D Soroban, Practice Pad, Security & SEO/GEO] — 2026-12-31
 ### Added & Improved
 - **3D Three.js Soroban (`assets/js/soroban3d.js`, `abacus.php`, `includes/soroban.php`):** Interactive WebGL 3D walnut Soroban with procedural wood textures, lathe-turned beveled beads, soft shadows, direct 3D bead raycasting, drag-to-orbit camera, and seamless 2D/3D switching fully synced with Hand Abacus, animated demos, and quiz mode.

@@ -1,13 +1,12 @@
 <?php
-$activePage = 'abacus';
-$pageTitle  = '3D Soroban & Hand-Abacus Online Lab — বাংলা ও English প্র্যাকটিস';
-$pageDesc   = 'ফ্রি ইন্টারেক্টিভ 3D Three.js Soroban অ্যাবাকাস ও ০–৯৯ Hand Abacus (আঙুলে গণনা) প্র্যাকটিস ল্যাব, অ্যানিমেটেড ডেমো ও বাচ্চাদের কুইজ।';
-$pageKeywords = 'abacus online practice bangladesh, 3d soroban abacus, hand abacus finger math, অ্যাবাকাস শেখার উপায়, বাচ্চাদের গণিত প্র্যাকটিস, mental math kids bangladesh';
-$enableSoroban3d = true;
-$pageSchema = [
+$activePage   = 'abacus';
+$pageTitle    = 'Soroban & Hand-Abacus Online Lab — বাংলা ও English প্র্যাকটিস';
+$pageDesc     = 'ফ্রি ইন্টারেক্টিভ Soroban অ্যাবাকাস ও ০–৯৯ Hand Abacus (আঙুলে গণনা) প্র্যাকটিস ল্যাব, ধাপে ধাপে অ্যানিমেটেড ডেমো ও বাচ্চাদের কুইজ।';
+$pageKeywords = 'abacus online practice bangladesh, soroban abacus, hand abacus finger math, অ্যাবাকাস শেখার উপায়, বাচ্চাদের গণিত প্র্যাকটিস, mental math kids bangladesh';
+$pageSchema   = [
     '@context' => 'https://schema.org',
     '@type' => 'WebApplication',
-    'name' => 'FacebookEDU 3D Soroban & Hand-Abacus Lab',
+    'name' => 'FacebookEDU Soroban & Hand-Abacus Lab',
     'applicationCategory' => 'EducationalApplication',
     'operatingSystem' => 'All',
     'inLanguage' => ['bn', 'en'],
@@ -36,13 +35,13 @@ foreach ($abModules as $m) {
     <div class="wrap">
         <div class="lab-header-row">
             <div class="sec-head" style="margin-bottom:0;">
-                <span class="eyebrow-pill"><?= $initLang === 'bn' ? 'ইন্টারঅ্যাক্টিভ লার্নিং ল্যাব' : 'Interactive Learning Lab' ?></span>
+                <span class="eyebrow-pill"><?= $initLang === 'bn' ? 'ইন্টারেক্টিভ লার্নিং ল্যাব' : 'Interactive Learning Lab' ?></span>
                 <h1><span data-i18n="ab_sec_t1"><?= e(t('ab_sec_t1')) ?></span> <span class="tone-muted">Soroban &amp; Hand-Abacus</span></h1>
-                <p><?= $initLang === 'bn' ? 'মেশিন অ্যাবাকাস (Soroban) এবং হাতের আঙুলের হিসাব (Hand Abacus) দুটোই একসাথে প্র্যাকটিস করুন — বাংলা ও English ভয়েসসহ।' : 'Practice both the Soroban bead abacus and 0–99 Hand Abacus together with step-by-step animated guides in Bangla or English.' ?></p>
+                <p><?= $initLang === 'bn' ? 'Soroban বিডস এবং হাতের আঙুলে ০–৯৯ গণনা একসাথে প্র্যাকটিস করুন — বাংলা ও English ভয়েসসহ।' : 'Practice both Soroban beads and 0–99 Finger Math together with step-by-step animated guides in Bangla or English.' ?></p>
             </div>
 
             <div class="lab-lang-card">
-                <span class="lab-lang-lbl"><?= $initLang === 'bn' ? 'অ্যাবাকাস ভাষা ও ভয়েস:' : 'Abacus Voice & Digits:' ?></span>
+                <span class="lab-lang-lbl"><?= $initLang === 'bn' ? 'ভাষা ও ভয়েস:' : 'Voice & Digits:' ?></span>
                 <div class="ab-lang-pill light" role="group" aria-label="Abacus Lab Language">
                     <button type="button" class="ab-lang-opt<?= $initLang === 'bn' ? ' active' : '' ?>" data-ab-lang="bn">বাংলা</button>
                     <button type="button" class="ab-lang-opt<?= $initLang === 'en' ? ' active' : '' ?>" data-ab-lang="en">EN</button>
@@ -50,7 +49,6 @@ foreach ($abModules as $m) {
             </div>
         </div>
 
-        <!-- Clean 4-Mode View Switcher (Default: BOTH Soroban + Hand visible!) -->
         <div class="lab-tabs" role="tablist" aria-label="Abacus Lab modes">
             <button type="button" class="lab-tab active" role="tab" aria-selected="true" data-lab-view="both" id="tabBoth">একসাথে (Soroban + Hand)</button>
             <button type="button" class="lab-tab" role="tab" aria-selected="false" data-lab-view="soroban" id="tabSoroban">Soroban ও কুইজ</button>
@@ -58,11 +56,11 @@ foreach ($abModules as $m) {
             <button type="button" class="lab-tab" role="tab" aria-selected="false" data-lab-view="video" id="tabVideo">ভিডিও লেসন</button>
         </div>
 
-        <!-- ==================== SECTION 1: ROUNDED SOROBAN + ANIMATED DEMOS + QUIZ ==================== -->
+        <!-- ==================== SECTION 1: CLEAN ROUNDED SOROBAN + DEMOS + QUIZ ==================== -->
         <div class="lab-section" id="sectionSoroban" data-lab-section="soroban">
             <div class="grid-2">
                 <div>
-                    <h2>Soroban <span class="tone-muted" data-ab-bn="বিডস অ্যাবাকাস ও কুইজ" data-ab-en="Bead Abacus &amp; Quiz"><?= $initLang === 'bn' ? 'বিডস অ্যাবাকাস ও কুইজ' : 'Bead Abacus & Quiz' ?></span></h2>
+                    <h2>Soroban <span class="tone-muted" data-ab-bn="বিডস অ্যাবাকাস ও কুইজ" data-ab-en="Bead Abacus & Quiz"><?= $initLang === 'bn' ? 'বিডস অ্যাবাকাস ও কুইজ' : 'Bead Abacus & Quiz' ?></span></h2>
                     <p style="margin-top:0.55rem;" data-ab-bn="ডেমো প্লে করে ধাপে ধাপে বিডস সরানো শিখুন অথবা কুইজ মোডে নিজে মিলিয়ে স্কোর বাড়ান।" data-ab-en="Play any animated demo to watch beads move step-by-step, or challenge yourself in Quiz Mode."><?= $initLang === 'bn' ? 'ডেমো প্লে করে ধাপে ধাপে বিডস সরানো শিখুন অথবা কুইজ মোডে নিজে মিলিয়ে স্কোর বাড়ান।' : 'Play any animated demo to watch beads move step-by-step, or challenge yourself in Quiz Mode.' ?></p>
 
                     <div class="demo-panel-label" data-ab-bn="অ্যানিমেটেড ডেমো (ক্লিক করে দেখুন):" data-ab-en="Animated Step-by-Step Demos:"><?= $initLang === 'bn' ? 'অ্যানিমেটেড ডেমো (ক্লিক করে দেখুন):' : 'Animated Step-by-Step Demos:' ?></div>
@@ -91,12 +89,12 @@ foreach ($abModules as $m) {
             </div>
         </div>
 
-        <!-- ==================== SECTION 2: IMPROVED ANIMATED 0-99 HAND ABACUS ==================== -->
+        <!-- ==================== SECTION 2: CLEAN STANDARD ANIMATED 0-99 HAND ABACUS ==================== -->
         <div class="lab-section" id="sectionHand" data-lab-section="hand">
             <div class="grid-2">
                 <div>
                     <h2><span data-ab-bn="হাতে আঙুলে গণনা" data-ab-en="Hand Abacus"><?= $initLang === 'bn' ? 'হাতে আঙুলে গণনা' : 'Hand Abacus' ?></span> <span class="tone-muted" data-ab-bn="(০ থেকে ৯৯)" data-ab-en="(0 to 99)"><?= $initLang === 'bn' ? '(০ থেকে ৯৯)' : '(0 to 99)' ?></span></h2>
-                    <p style="margin-top:0.55rem;" data-ab-bn="ডান হাতে ১–৯ (বুড়ো আঙুল = ৫, বাকি ৪টি = ১ করে) এবং বাম হাতে ১০–৯০ (বুড়ো আঙুল = ৫০, বাকি ৪টি = ১০ করে)। যেকোনো আঙুলে ট্যাপ করুন বা ডেমো প্লে করুন।" data-ab-en="Right hand shows 1–9 (Thumb = 5, fingers = 1 each) and Left hand shows 10–90 (Thumb = 50, fingers = 10 each). Tap any finger or play an animated guide."><?= $initLang === 'bn' ? 'ডান হাতে ১–৯ (বুড়ো আঙুল = ৫, বাকি ৪টি = ১ করে) এবং বাম হাতে ১০–৯০ (বুড়ো আঙুল = ৫০, বাকি ৪টি = ১০ করে)। যেকোনো আঙুলে ট্যাপ করুন বা ডেমো প্লে করুন।' : 'Right hand shows 1–9 (Thumb = 5, fingers = 1 each) and Left hand shows 10–90 (Thumb = 50, fingers = 10 each). Tap any finger or play an animated guide.' ?></p>
+                    <p style="margin-top:0.55rem;" data-ab-bn="ডান হাতে ১–৯ (বুড়ো আঙুল = ৫, বাকি ৪টি = ১ করে) এবং বাম হাতে ১০–৯০ (বুড়ো আঙুল = ৫০, বাকি ৪টি = ১০ করে)। যেকোনো আঙুলে ট্যাপ করুন বা অ্যানিমেশন প্লে করুন।" data-ab-en="Right hand represents 1–9 (Thumb = 5, fingers = 1 each) and Left hand represents 10–90 (Thumb = 50, fingers = 10 each). Tap any finger or play an animated guide."><?= $initLang === 'bn' ? 'ডান হাতে ১–৯ (বুড়ো আঙুল = ৫, বাকি ৪টি = ১ করে) এবং বাম হাতে ১০–৯০ (বুড়ো আঙুল = ৫০, বাকি ৪টি = ১০ করে)। যেকোনো আঙুলে ট্যাপ করুন বা অ্যানিমেশন প্লে করুন।' : 'Right hand represents 1–9 (Thumb = 5, fingers = 1 each) and Left hand represents 10–90 (Thumb = 50, fingers = 10 each). Tap any finger or play an animated guide.' ?></p>
 
                     <div class="hand-ctrl-box">
                         <div class="hand-ctrl-row">
@@ -120,11 +118,11 @@ foreach ($abModules as $m) {
                     </div>
 
                     <div class="actions">
-                        <a href="course.php?slug=abacus-hand-math" class="btn btn-dark" data-ab-bn="Abacus কোর্সে ভর্তি হোন" data-ab-en="Enroll in Abacus Course"><?= $initLang === 'bn' ? 'Abacus কোর্সে ভর্তি হোন' : 'Enroll in Abacus Course' ?></a>
+                        <a href="course.php?slug=abacus-hand-math" class="btn btn-brand" data-ab-bn="Abacus কোর্সে ভর্তি হোন" data-ab-en="Enroll in Abacus Course"><?= $initLang === 'bn' ? 'Abacus কোর্সে ভর্তি হোন' : 'Enroll in Abacus Course' ?></a>
                     </div>
                 </div>
 
-                <!-- Redesigned Interactive Two-Hand SVG Stage -->
+                <!-- Clean Standard Interactive Finger-Math Card Board -->
                 <div class="hand-stage" id="handAbacusStage">
                     <div class="hand-top-bar">
                         <div class="hand-top-nums">
@@ -142,94 +140,66 @@ foreach ($abModules as $m) {
                     <div class="hand-step-bar" id="handStepMsg" aria-live="polite" data-ab-bn="যেকোনো আঙুলে ট্যাপ করে বা ডেমো চালিয়ে শিখুন" data-ab-en="Tap any finger or play an animated guide"><?= $initLang === 'bn' ? 'যেকোনো আঙুলে ট্যাপ করে বা ডেমো চালিয়ে শিখুন' : 'Tap any finger or play an animated guide' ?></div>
 
                     <div class="hands-pair">
-                        <!-- LEFT HAND (Tens: 10, 20, 30, 40, Thumb=50) -->
-                        <div class="hand-box">
-                            <svg viewBox="0 0 220 245" class="hand-svg" id="leftHandSvg" aria-label="Left hand representing tens 10 to 90">
-                                <defs>
-                                    <linearGradient id="palmGradL" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="0%" stop-color="#f9dfc7"/>
-                                        <stop offset="100%" stop-color="#ecc29f"/>
-                                    </linearGradient>
-                                </defs>
-                                <!-- Wrist -->
-                                <rect x="52" y="198" width="76" height="36" rx="16" class="hand-wrist"/>
-                                <!-- 4 Tens Fingers -->
-                                <g class="hf" data-side="L" data-val="40" data-kind="f" data-rank="4" role="button" tabindex="0" aria-label="Left pinky 10">
-                                    <rect x="24" y="58" width="24" height="86" rx="12"/>
-                                    <rect x="29" y="63" width="14" height="12" rx="6" class="hf-nail"/>
-                                    <text x="36" y="95" data-bn="১০" data-en="10"><?= $initLang === 'bn' ? '১০' : '10' ?></text>
-                                </g>
-                                <g class="hf" data-side="L" data-val="30" data-kind="f" data-rank="3" role="button" tabindex="0" aria-label="Left ring 10">
-                                    <rect x="54" y="34" width="26" height="104" rx="13"/>
-                                    <rect x="60" y="39" width="14" height="13" rx="6.5" class="hf-nail"/>
-                                    <text x="67" y="75" data-bn="১০" data-en="10"><?= $initLang === 'bn' ? '১০' : '10' ?></text>
-                                </g>
-                                <g class="hf" data-side="L" data-val="20" data-kind="f" data-rank="2" role="button" tabindex="0" aria-label="Left middle 10">
-                                    <rect x="86" y="22" width="27" height="114" rx="13.5"/>
-                                    <rect x="92.5" y="27" width="14" height="13" rx="6.5" class="hf-nail"/>
-                                    <text x="99.5" y="66" data-bn="১০" data-en="10"><?= $initLang === 'bn' ? '১০' : '10' ?></text>
-                                </g>
-                                <g class="hf" data-side="L" data-val="10" data-kind="f" data-rank="1" role="button" tabindex="0" aria-label="Left index 10">
-                                    <rect x="119" y="34" width="26" height="104" rx="13"/>
-                                    <rect x="125" y="39" width="14" height="13" rx="6.5" class="hf-nail"/>
-                                    <text x="132" y="75" data-bn="১০" data-en="10"><?= $initLang === 'bn' ? '১০' : '10' ?></text>
-                                </g>
-                                <!-- Left Thumb = 50 -->
-                                <g class="hf hf-thumb" data-side="L" data-val="50" data-kind="t" role="button" tabindex="0" aria-label="Left thumb 50">
-                                    <rect x="148" y="108" width="56" height="30" rx="15" transform="rotate(-22 148 123)"/>
-                                    <text x="176" y="118" data-bn="৫০" data-en="50"><?= $initLang === 'bn' ? '৫০' : '50' ?></text>
-                                </g>
-                                <!-- Palm -->
-                                <rect x="26" y="118" width="128" height="94" rx="38" fill="url(#palmGradL)" class="hand-palm"/>
-                                <path d="M52 152 Q90 144 128 154" class="palm-crease"/>
-                                <text x="90" y="178" class="palm-lbl" data-bn="দশক (১০–৯০)" data-en="Tens (10–90)"><?= $initLang === 'bn' ? 'দশক (১০–৯০)' : 'Tens (10–90)' ?></text>
-                            </svg>
-                            <div class="hand-foot"><span data-ab-bn="বাম হাত (দশক):" data-ab-en="Left Hand (Tens):"><?= $initLang === 'bn' ? 'বাম হাত (দশক):' : 'Left Hand (Tens):' ?></span> <strong id="leftHandVal"><?= $initLang === 'bn' ? '২০' : '20' ?></strong></div>
+                        <!-- LEFT HAND (Tens: 10–90) -->
+                        <div class="hand-card">
+                            <div class="hand-card-head">
+                                <span data-ab-bn="বাম হাত · দশক" data-ab-en="Left Hand · Tens"><?= $initLang === 'bn' ? 'বাম হাত · দশক' : 'Left Hand · Tens' ?></span>
+                                <strong id="leftHandVal"><?= $initLang === 'bn' ? '২০' : '20' ?></strong>
+                            </div>
+                            <div class="finger-rack">
+                                <button type="button" class="hf f-bar f-sm" data-side="L" data-val="40" data-kind="f" data-rank="4" aria-label="Left pinky 10">
+                                    <span class="f-cap" data-bn="১০" data-en="10"><?= $initLang === 'bn' ? '১০' : '10' ?></span>
+                                    <small data-bn="কনিষ্ঠা" data-en="Pinky"><?= $initLang === 'bn' ? 'কনিষ্ঠা' : 'Pinky' ?></small>
+                                </button>
+                                <button type="button" class="hf f-bar f-md" data-side="L" data-val="30" data-kind="f" data-rank="3" aria-label="Left ring 10">
+                                    <span class="f-cap" data-bn="১০" data-en="10"><?= $initLang === 'bn' ? '১০' : '10' ?></span>
+                                    <small data-bn="অনামিকা" data-en="Ring"><?= $initLang === 'bn' ? 'অনামিকা' : 'Ring' ?></small>
+                                </button>
+                                <button type="button" class="hf f-bar f-lg" data-side="L" data-val="20" data-kind="f" data-rank="2" aria-label="Left middle 10">
+                                    <span class="f-cap" data-bn="১০" data-en="10"><?= $initLang === 'bn' ? '১০' : '10' ?></span>
+                                    <small data-bn="মধ্যমা" data-en="Middle"><?= $initLang === 'bn' ? 'মধ্যমা' : 'Middle' ?></small>
+                                </button>
+                                <button type="button" class="hf f-bar f-md" data-side="L" data-val="10" data-kind="f" data-rank="1" aria-label="Left index 10">
+                                    <span class="f-cap" data-bn="১০" data-en="10"><?= $initLang === 'bn' ? '১০' : '10' ?></span>
+                                    <small data-bn="তর্জনী" data-en="Index"><?= $initLang === 'bn' ? 'তর্জনী' : 'Index' ?></small>
+                                </button>
+                                <button type="button" class="hf hf-thumb f-bar f-thumb" data-side="L" data-val="50" data-kind="t" aria-label="Left thumb 50">
+                                    <span class="f-cap" data-bn="৫০" data-en="50"><?= $initLang === 'bn' ? '৫০' : '50' ?></span>
+                                    <small data-bn="বুড়ো" data-en="Thumb"><?= $initLang === 'bn' ? 'বুড়ো' : 'Thumb' ?></small>
+                                </button>
+                            </div>
+                            <div class="palm-base" data-ab-bn="দশকের ঘর (১০ – ৯০)" data-ab-en="Tens Hand (10 – 90)"><?= $initLang === 'bn' ? 'দশকের ঘর (১০ – ৯০)' : 'Tens Hand (10 – 90)' ?></div>
                         </div>
 
-                        <!-- RIGHT HAND (Ones: Thumb=5, Index->Pinky=1,2,3,4) -->
-                        <div class="hand-box">
-                            <svg viewBox="0 0 220 245" class="hand-svg" id="rightHandSvg" aria-label="Right hand representing ones 1 to 9">
-                                <defs>
-                                    <linearGradient id="palmGradR" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="0%" stop-color="#f9dfc7"/>
-                                        <stop offset="100%" stop-color="#ecc29f"/>
-                                    </linearGradient>
-                                </defs>
-                                <!-- Wrist -->
-                                <rect x="92" y="198" width="76" height="36" rx="16" class="hand-wrist"/>
-                                <!-- Right Thumb = 5 -->
-                                <g class="hf hf-thumb" data-side="R" data-val="5" data-kind="t" role="button" tabindex="0" aria-label="Right thumb 5">
-                                    <rect x="16" y="108" width="56" height="30" rx="15" transform="rotate(22 72 123)"/>
-                                    <text x="44" y="118" data-bn="৫" data-en="5"><?= $initLang === 'bn' ? '৫' : '5' ?></text>
-                                </g>
-                                <!-- 4 Ones Fingers -->
-                                <g class="hf" data-side="R" data-val="1" data-kind="f" data-rank="1" role="button" tabindex="0" aria-label="Right index 1">
-                                    <rect x="75" y="34" width="26" height="104" rx="13"/>
-                                    <rect x="81" y="39" width="14" height="13" rx="6.5" class="hf-nail"/>
-                                    <text x="88" y="75" data-bn="১" data-en="1"><?= $initLang === 'bn' ? '১' : '1' ?></text>
-                                </g>
-                                <g class="hf" data-side="R" data-val="2" data-kind="f" data-rank="2" role="button" tabindex="0" aria-label="Right middle 1">
-                                    <rect x="107" y="22" width="27" height="114" rx="13.5"/>
-                                    <rect x="113.5" y="27" width="14" height="13" rx="6.5" class="hf-nail"/>
-                                    <text x="120.5" y="66" data-bn="১" data-en="1"><?= $initLang === 'bn' ? '১' : '1' ?></text>
-                                </g>
-                                <g class="hf" data-side="R" data-val="3" data-kind="f" data-rank="3" role="button" tabindex="0" aria-label="Right ring 1">
-                                    <rect x="140" y="34" width="26" height="104" rx="13"/>
-                                    <rect x="146" y="39" width="14" height="13" rx="6.5" class="hf-nail"/>
-                                    <text x="153" y="75" data-bn="১" data-en="1"><?= $initLang === 'bn' ? '১' : '1' ?></text>
-                                </g>
-                                <g class="hf" data-side="R" data-val="4" data-kind="f" data-rank="4" role="button" tabindex="0" aria-label="Right pinky 1">
-                                    <rect x="172" y="58" width="24" height="86" rx="12"/>
-                                    <rect x="177" y="63" width="14" height="12" rx="6" class="hf-nail"/>
-                                    <text x="184" y="95" data-bn="১" data-en="1"><?= $initLang === 'bn' ? '১' : '1' ?></text>
-                                </g>
-                                <!-- Palm -->
-                                <rect x="66" y="118" width="128" height="94" rx="38" fill="url(#palmGradR)" class="hand-palm"/>
-                                <path d="M92 154 Q130 144 168 152" class="palm-crease"/>
-                                <text x="130" y="178" class="palm-lbl" data-bn="একক (১–৯)" data-en="Ones (1–9)"><?= $initLang === 'bn' ? 'একক (১–৯)' : 'Ones (1–9)' ?></text>
-                            </svg>
-                            <div class="hand-foot"><span data-ab-bn="ডান হাত (একক):" data-ab-en="Right Hand (Ones):"><?= $initLang === 'bn' ? 'ডান হাত (একক):' : 'Right Hand (Ones):' ?></span> <strong id="rightHandVal"><?= $initLang === 'bn' ? '৭' : '7' ?></strong></div>
+                        <!-- RIGHT HAND (Ones: 1–9) -->
+                        <div class="hand-card">
+                            <div class="hand-card-head">
+                                <span data-ab-bn="ডান হাত · একক" data-ab-en="Right Hand · Ones"><?= $initLang === 'bn' ? 'ডান হাত · একক' : 'Right Hand · Ones' ?></span>
+                                <strong id="rightHandVal"><?= $initLang === 'bn' ? '৭' : '7' ?></strong>
+                            </div>
+                            <div class="finger-rack">
+                                <button type="button" class="hf hf-thumb f-bar f-thumb" data-side="R" data-val="5" data-kind="t" aria-label="Right thumb 5">
+                                    <span class="f-cap" data-bn="৫" data-en="5"><?= $initLang === 'bn' ? '৫' : '5' ?></span>
+                                    <small data-bn="বুড়ো" data-en="Thumb"><?= $initLang === 'bn' ? 'বুড়ো' : 'Thumb' ?></small>
+                                </button>
+                                <button type="button" class="hf f-bar f-md" data-side="R" data-val="1" data-kind="f" data-rank="1" aria-label="Right index 1">
+                                    <span class="f-cap" data-bn="১" data-en="1"><?= $initLang === 'bn' ? '১' : '1' ?></span>
+                                    <small data-bn="তর্জনী" data-en="Index"><?= $initLang === 'bn' ? 'তর্জনী' : 'Index' ?></small>
+                                </button>
+                                <button type="button" class="hf f-bar f-lg" data-side="R" data-val="2" data-kind="f" data-rank="2" aria-label="Right middle 1">
+                                    <span class="f-cap" data-bn="১" data-en="1"><?= $initLang === 'bn' ? '১' : '1' ?></span>
+                                    <small data-bn="মধ্যমা" data-en="Middle"><?= $initLang === 'bn' ? 'মধ্যমা' : 'Middle' ?></small>
+                                </button>
+                                <button type="button" class="hf f-bar f-md" data-side="R" data-val="3" data-kind="f" data-rank="3" aria-label="Right ring 1">
+                                    <span class="f-cap" data-bn="১" data-en="1"><?= $initLang === 'bn' ? '১' : '1' ?></span>
+                                    <small data-bn="অনামিকা" data-en="Ring"><?= $initLang === 'bn' ? 'অনামিকা' : 'Ring' ?></small>
+                                </button>
+                                <button type="button" class="hf f-bar f-sm" data-side="R" data-val="4" data-kind="f" data-rank="4" aria-label="Right pinky 1">
+                                    <span class="f-cap" data-bn="১" data-en="1"><?= $initLang === 'bn' ? '১' : '1' ?></span>
+                                    <small data-bn="কনিষ্ঠা" data-en="Pinky"><?= $initLang === 'bn' ? 'কনিষ্ঠা' : 'Pinky' ?></small>
+                                </button>
+                            </div>
+                            <div class="palm-base" data-ab-bn="এককের ঘর (১ – ৯)" data-ab-en="Ones Hand (1 – 9)"><?= $initLang === 'bn' ? 'এককের ঘর (১ – ৯)' : 'Ones Hand (1 – 9)' ?></div>
                         </div>
                     </div>
                 </div>
@@ -246,7 +216,7 @@ foreach ($abModules as $m) {
                     </div>
                     <div class="video-now-playing">
                         <strong id="abacusVideoTitle"><?= e($videoLessons ? field_loc($videoLessons[0], 'title') : 'Abacus Intro Demo') ?></strong>
-                        <a href="course.php?slug=abacus-hand-math" class="btn btn-dark btn-sm"><?= $initLang === 'bn' ? 'সম্পূর্ণ কোর্সে ভর্তি' : 'Enroll in Full Course' ?></a>
+                        <a href="course.php?slug=abacus-hand-math" class="btn btn-brand btn-sm"><?= $initLang === 'bn' ? 'সম্পূর্ণ কোর্সে ভর্তি' : 'Enroll in Full Course' ?></a>
                     </div>
                 </div>
 
@@ -267,5 +237,4 @@ foreach ($abModules as $m) {
     </div>
 </section>
 
-<script type="module" src="assets/js/soroban3d.js?v=4"></script>
 <?php require __DIR__ . '/includes/footer.php'; ?>

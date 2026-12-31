@@ -51,13 +51,13 @@ $ogImage   = $pageOgImage ?? ($baseUrl . '/assets/images/academy-educator.jpg');
     <meta name="twitter:description" content="<?= e($desc) ?>">
     <meta name="twitter:image" content="<?= e($ogImage) ?>">
 
-    <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg?v=4">
-    <link rel="apple-touch-icon" href="assets/images/favicon.svg?v=4">
-    <meta name="theme-color" content="#111827">
+    <link rel="icon" type="image/png" href="assets/images/favicon.png?v=5">
+    <link rel="apple-touch-icon" href="assets/images/logo.png?v=5">
+    <meta name="theme-color" content="#1877F2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=4">
+    <link rel="stylesheet" href="assets/css/style.css?v=5">
 
     <?php if (!empty($pageSchema)): ?>
         <script type="application/ld+json"><?= json_encode($pageSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
@@ -78,6 +78,7 @@ $ogImage   = $pageOgImage ?? ($baseUrl . '/assets/images/academy-educator.jpg');
                 <a href="index.php" class="<?= $active === 'home' ? 'active' : '' ?>" data-i18n="nav_home"><?= e(t('nav_home')) ?></a>
                 <a href="courses.php" class="<?= $active === 'courses' ? 'active' : '' ?>" data-i18n="nav_courses"><?= e(t('nav_courses')) ?></a>
                 <a href="abacus.php" class="<?= $active === 'abacus' ? 'active' : '' ?>" data-i18n="nav_abacus"><?= e(t('nav_abacus')) ?></a>
+                <a href="blog.php" class="<?= $active === 'blog' ? 'active' : '' ?>" data-i18n="nav_blog"><?= e(t('nav_blog')) ?></a>
                 <a href="about.php" class="<?= $active === 'about' ? 'active' : '' ?>" data-i18n="nav_about"><?= e(t('nav_about')) ?></a>
             </nav>
 

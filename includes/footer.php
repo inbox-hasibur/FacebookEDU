@@ -24,6 +24,7 @@
                         <li><a href="index.php" data-i18n="nav_home"><?= e(t('nav_home')) ?></a></li>
                         <li><a href="courses.php" data-i18n="nav_courses"><?= e(t('nav_courses')) ?></a></li>
                         <li><a href="abacus.php" data-i18n="nav_abacus"><?= e(t('nav_abacus')) ?></a></li>
+                        <li><a href="blog.php" data-i18n="nav_blog"><?= e(t('nav_blog')) ?></a></li>
                         <li><a href="about.php" data-i18n="nav_about"><?= e(t('nav_about')) ?></a></li>
                     </ul>
                 </div>
@@ -55,17 +56,17 @@
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
             <span data-i18n="nav_abacus"><?= e(t('nav_abacus')) ?></span>
         </a>
+        <a href="blog.php" class="<?= $active === 'blog' ? 'active' : '' ?>" id="bnavBlog">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+            <span data-i18n="nav_blog"><?= e(t('nav_blog')) ?></span>
+        </a>
         <a href="about.php" class="<?= $active === 'about' ? 'active' : '' ?>" id="bnavAbout">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>
             <span data-i18n="nav_about"><?= e(t('nav_about')) ?></span>
         </a>
-        <a href="<?= e($wa) ?>" target="_blank" rel="noopener noreferrer" class="bnav-wa" id="bnavWhatsapp">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg>
-            <span data-i18n="nav_wa"><?= e(t('nav_wa')) ?></span>
-        </a>
     </nav>
 
     <script>window.FBEDU_I18N = <?= $dictJson ?>;</script>
-    <script src="assets/js/app.js?v=4" defer></script>
+    <script src="assets/js/app.js?v=5" defer></script>
 </body>
 </html>

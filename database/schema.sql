@@ -109,6 +109,23 @@ CREATE TABLE IF NOT EXISTS lesson_progress (
     CONSTRAINT fk_prog_lesson FOREIGN KEY (lesson_id) REFERENCES module_lessons(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS posts (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    slug VARCHAR(120) NOT NULL UNIQUE,
+    post_type ENUM('article', 'video') NOT NULL DEFAULT 'article',
+    category VARCHAR(60) NOT NULL DEFAULT 'handwriting',
+    title_bn VARCHAR(200) NOT NULL,
+    title_en VARCHAR(200) NOT NULL,
+    excerpt_bn VARCHAR(320) NOT NULL,
+    excerpt_en VARCHAR(320) NOT NULL,
+    body_bn TEXT NOT NULL,
+    body_en TEXT NOT NULL,
+    cover_image VARCHAR(255) NULL,
+    video_url VARCHAR(255) NULL,
+    is_published TINYINT(1) NOT NULL DEFAULT 1,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- ============================================================================

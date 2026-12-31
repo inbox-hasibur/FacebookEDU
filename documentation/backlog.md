@@ -50,3 +50,10 @@
 - [x] Upgrade Admin Dashboard (`admin.php`) with Admissions search/status filter, Approved Revenue KPI, inline lesson video editor/delete, and current-password verification
 - [x] Harden security: strict `safe_http_url()` validation, lesson ownership authorization check, seat restoration on rejection, brute-force login cooldown, hardened session cookies + logout clearing, HTTP security headers
 - [x] Implement full SEO & GEO: dynamic canonical/OG/Twitter tags, JSON-LD schemas (`EducationalOrganization`, `Course`, `ItemList`, `FAQPage`, `WebApplication`), `robots.txt`, `sitemap.xml`, and `llms.txt`
+
+## Sprint 7 — Finalization: FB Blue Branding, Custom Square Logo, Clean Abacus, Blog/Video CMS & SaaS Dashboards
+- [x] Process custom transparent-background rounded-square logo (`assets/images/logo.png`, `favicon.png`) and integrate across header, footer, favicon, and JSON-LD
+- [x] Switch brand theme accent cleanly to Facebook Blue (`#1877F2` / `#084691`) paired with pure neutral monochrome surfaces
+- [x] Remove Three.js 3D view and replace SVG hands with clean standard animated Finger-Rack Hand Abacus synced with rounded 2D Soroban
+- [x] Build DB-backed Blog & Video Posts hub (`blog.php`) with auto-migrating `posts` table, homepage preview strip, and Article/VideoObject JSON-LD
+- [x] Redesign Student Dashboard (`portal.php`) and Admin Console (`admin.php`) with sidebar workspace layout, Blog/Video CMS publisher, and Registered Students directory

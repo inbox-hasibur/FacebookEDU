@@ -10,7 +10,7 @@ $pageSchema   = [
             '@type' => 'EducationalOrganization',
             'name' => 'FacebookEDU Online Academy',
             'url' => 'https://facebookedu.page.gd/',
-            'logo' => 'https://facebookedu.page.gd/assets/images/favicon.svg',
+            'logo' => 'https://facebookedu.page.gd/assets/images/logo.png',
             'description' => $pageDesc,
             'areaServed' => 'BD',
             'availableLanguage' => ['bn', 'en'],
@@ -27,6 +27,7 @@ require __DIR__ . '/includes/db.php';
 require __DIR__ . '/includes/header.php';
 
 $courses = db_courses();
+$latestPosts = db_posts(null, 3);
 $before  = trim((string) fbedu_config('before_photo_url', '')) ?: 'assets/images/handwriting-before.png';
 $after   = trim((string) fbedu_config('after_photo_url', ''))  ?: 'assets/images/handwriting-after.png';
 $wa      = wa_url();
@@ -213,7 +214,38 @@ $wa      = wa_url();
     </div>
 </section>
 
-<section class="sec" style="padding-top:0;">
+<section class="sec sec-soft">
+    <div class="wrap">
+        <div class="lab-header-row" style="margin-bottom:1.75rem;">
+            <div class="sec-head" style="margin-bottom:0;">
+                <h2><?= fbedu_lang() === 'bn' ? 'সর্বশেষ ব্লগ ও' : 'Latest Blog &' ?> <span class="tone-muted"><?= fbedu_lang() === 'bn' ? 'ফ্রি ভিডিও' : 'Free Videos' ?></span></h2>
+                <p><?= fbedu_lang() === 'bn' ? 'হাতের লেখা সুন্দর করার টিপস ও ফ্রি ডেমো ক্লাস দেখুন।' : 'Handwriting guides and free introductory video lessons.' ?></p>
+            </div>
+            <a href="blog.php" class="btn btn-ghost btn-sm"><?= fbedu_lang() === 'bn' ? 'সব ব্লগ ও ভিডিও' : 'All Blog & Videos' ?></a>
+        </div>
+        <div class="grid-3">
+            <?php foreach ($latestPosts as $p): ?>
+                <a href="blog.php?slug=<?= e($p['slug']) ?>" class="card course-card">
+                    <div class="course-thumb">
+                        <img src="<?= e($p['cover_image'] ?: course_image($p['category'])) ?>" alt="<?= e(field_loc($p, 'title')) ?>" loading="lazy">
+                        <span class="thumb-pill"><?= $p['post_type'] === 'video' ? '▶ Video' : 'Article' ?></span>
+                    </div>
+                    <div class="course-body">
+                        <span class="meta-tag"><?= e(ucfirst($p['category'])) ?></span>
+                        <h3><?= e(field_loc($p, 'title')) ?></h3>
+                        <p><?= e(field_loc($p, 'excerpt')) ?></p>
+                        <div class="card-foot">
+                            <span style="color:var(--muted);font-weight:600;font-size:0.78rem;"><?= $p['post_type'] === 'video' ? (fbedu_lang() === 'bn' ? 'ফ্রি ভিডিও' : 'Free Video') : (fbedu_lang() === 'bn' ? 'আর্টিকেল' : 'Guide') ?></span>
+                            <span class="card-cta"><?= $p['post_type'] === 'video' ? '▶ Play' : (fbedu_lang() === 'bn' ? 'পড়ুন' : 'Read') ?></span>
+                        </div>
+                    </div>
+                </a>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+
+<section class="sec">
     <div class="wrap">
         <div class="cta-box">
             <div>

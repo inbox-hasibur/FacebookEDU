@@ -30,7 +30,7 @@ function fbedu_dict(): array
     return $d = [
         'bn' => [
             'nav_home' => 'হোম', 'nav_courses' => 'কোর্স', 'nav_abacus' => 'অ্যাবাকাস',
-            'nav_about' => 'পরিচিতি', 'nav_wa' => 'WhatsApp', 'nav_cta' => 'ভর্তি ও তথ্য', 'lang_btn' => 'EN',
+            'nav_blog' => 'ব্লগ ও ভিডিও', 'nav_about' => 'পরিচিতি', 'nav_wa' => 'WhatsApp', 'nav_cta' => 'ভর্তি ও তথ্য', 'lang_btn' => 'EN',
 
             'hero_t1' => 'সুন্দর হাতের লেখা,', 'hero_t2' => 'মজবুত শেখার ভিত্তি।',
             'hero_sub' => 'অভিজ্ঞ শিক্ষিকার যত্নে বাংলা, English ও আরবি Handwriting, Drawing, Class 3–8 Math-English এবং Interactive Abacus।',
@@ -87,7 +87,7 @@ function fbedu_dict(): array
         ],
         'en' => [
             'nav_home' => 'Home', 'nav_courses' => 'Courses', 'nav_abacus' => 'Abacus',
-            'nav_about' => 'About', 'nav_wa' => 'WhatsApp', 'nav_cta' => 'Join Batch', 'lang_btn' => 'বাংলা',
+            'nav_blog' => 'Blog & Videos', 'nav_about' => 'About', 'nav_wa' => 'WhatsApp', 'nav_cta' => 'Join Batch', 'lang_btn' => 'বাংলা',
 
             'hero_t1' => 'Neat handwriting,', 'hero_t2' => 'strong foundations.',
             'hero_sub' => 'Guided online batches by an experienced teacher — Bangla, English & Arabic handwriting, Drawing, Class 3–8 Math & English, and interactive Abacus.',
@@ -184,19 +184,10 @@ function wa_url(string $msg = 'Assalamu Alaikum, আমি কোর্স ও �
     return 'https://wa.me/' . $num . '?text=' . rawurlencode($msg);
 }
 
-function brand_logo_svg(int $size = 34): string
+function brand_logo_svg(int $size = 36): string
 {
-    $id = 'fbG' . $size;
-    return '<svg viewBox="0 0 64 64" width="' . $size . '" height="' . $size . '" fill="none" aria-hidden="true">'
-        . '<defs><linearGradient id="' . $id . '" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">'
-        . '<stop offset="0%" stop-color="#14b8a6"/><stop offset="55%" stop-color="#0f766e"/><stop offset="100%" stop-color="#111827"/>'
-        . '</linearGradient></defs>'
-        . '<rect width="64" height="64" rx="18" fill="url(#' . $id . ')"/>'
-        . '<path d="M16 44.5C21.5 41.2 27.2 41.2 32 44.5C36.8 41.2 42.5 41.2 48 44.5V23.5C42.5 20.5 36.8 20.5 32 23.8C27.2 20.5 21.5 20.5 16 23.5V44.5Z" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>'
-        . '<path d="M32 23.8V44.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>'
-        . '<path d="M32 13L35.4 19.6L32 22.8L28.6 19.6L32 13Z" fill="#fde68a"/>'
-        . '<circle cx="48.5" cy="15.5" r="3" fill="#99f6e4"/>'
-        . '</svg>';
+    $site = e(fbedu_config('site_name', 'FacebookEDU'));
+    return '<img src="assets/images/logo.png" alt="' . $site . '" width="' . $size . '" height="' . $size . '" class="brand-logo-img">';
 }
 
 function course_image(string $cat): string

@@ -382,7 +382,7 @@
     document.querySelectorAll('[data-ab-bn][data-ab-en]').forEach((el) => {
       el.textContent = abLang === 'bn' ? el.dataset.abBn : el.dataset.abEn;
     });
-    document.querySelectorAll('.rod-lbl[data-bn], .hand-svg [data-bn]').forEach((el) => {
+    document.querySelectorAll('.rod-lbl[data-bn], .finger-rack [data-bn]').forEach((el) => {
       el.textContent = abLang === 'bn' ? el.dataset.bn : el.dataset.en;
     });
     const ruleHint = document.getElementById('sorobanRuleHint');
@@ -593,8 +593,6 @@
 
   let target = null, prev = 0, quizLevel = null, streak = 0, score = 0;
   let soroDemoTimer = null;
-  const soroChangeListeners = [];
-  const notifySoroChange = () => soroChangeListeners.forEach((fn) => { try { fn(); } catch (_) {} });
 
   const sum = () => rods.reduce((t, r, i) => t + (state[i].h * 5 + state[i].e) * (+r.dataset.place || 1), 0);
 
@@ -697,7 +695,6 @@
     if (!fromSync && isSynced() && syncHandFromValue && total <= 99) {
       syncHandFromValue(total);
     }
-    notifySoroChange();
 
     if (acted) {
       playClick(won);
@@ -847,24 +844,6 @@
       nextQuizQuestion();
     });
   });
-
-  // Expose clean bridge for optional Three.js 3D Soroban renderer
-  window.FBEDU_SOROBAN = {
-    getState: () => state.map((s) => ({ h: s.h, e: s.e })),
-    toggleTop: (i) => {
-      if (!state[i]) return;
-      warmAudio();
-      stopSoroDemo();
-      prev = sum(); state[i].h ^= 1; render(true, sum() - prev);
-    },
-    toggleBot: (i, bi) => {
-      if (!state[i]) return;
-      warmAudio();
-      stopSoroDemo();
-      prev = sum(); state[i].e = state[i].e === bi + 1 ? bi : bi + 1; render(true, sum() - prev);
-    },
-    onChange: (cb) => { if (typeof cb === 'function') soroChangeListeners.push(cb); },
-  };
 
   // Initialize synchronized state (27 on abacus.php when Hand Abacus is present, 0 on homepage)
   if (handStage && isSynced()) {

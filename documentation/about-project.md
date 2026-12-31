@@ -64,17 +64,17 @@ FacebookEDU/
 ├── sitemap.xml                   # Canonical public URL index
 ├── llms.txt                      # GEO summary for AI search engines
 ├── assets/
-│   ├── css/style.css             # Strict 2-color minimal design system stylesheet
-│   ├── js/app.js                 # Client script (i18n, slider, Khata pad, Abacus sync)
-│   ├── js/soroban3d.js           # Three.js interactive 3D Soroban ES module (abacus.php)
-│   └── images/                   # Course & educator photos, khata before/after PNGs, favicon
-├── index.php                     # Landing page (Hero, Slider, Photo Courses, Animated Soroban, Showcase)
+│   ├── css/style.css             # Clean 2-color monochrome + Facebook Blue design system
+│   ├── js/app.js                 # Client script (i18n, slider, Khata pad, Soroban & Hand-Abacus)
+│   └── images/                   # Custom transparent PNG logo/favicon, course & educator photos
+├── index.php                     # Landing page (Hero, Slider, Photo Courses, Soroban, Khata Pad, Blog)
 ├── courses.php                   # DB-powered filterable catalog with full-card links
 ├── course.php                    # Course details, cover photo, syllabus, batches & admission form
-├── abacus.php                    # Dual Lab: Unified Soroban + 0–99 Hand-Abacus (local BN/EN voice) & Videos
-├── about.php                     # Teacher story & FAQ
-├── login.php                     # Student & Admin login
-├── logout.php                    # Session logout
-├── portal.php                    # Student Classroom (Zoom, WhatsApp, Videos, Progress)
-└── admin.php                     # Teacher Admin Panel (Admissions, Batches, Videos, Fees)
+├── abacus.php                    # Unified Lab: Rounded Soroban + Animated Finger-Rack Hand Abacus & Videos
+├── blog.php                      # Filterable Blog Articles & Free Video Posts hub + single view
+├── about.php                     # Educator story & FAQPage schema
+├── login.php                     # Rate-limited Student & Admin login
+├── logout.php                    # Full session & cookie logout
+├── portal.php                    # Sidebar Student Dashboard (Classroom, Schedule, Account Security)
+└── admin.php                     # Sidebar Admin Console (Admissions, Batches, Videos, Blog CMS, Students, Fees)
 ```
