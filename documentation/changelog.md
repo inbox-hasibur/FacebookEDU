@@ -4,10 +4,10 @@ All notable incremental changes across sprints are tracked in this file.
 
 ## [Practice Pad Levels, Eraser Dock, Scorer Fix & Blue Logo] — 2026-12-31
 ### Added & Fixed
-- **Fixed Trace Completion Scorer (`assets/js/app.js`):** Resolved coordinate-scale mismatch in `evaluateTrace()` so neatly traced letters immediately reach completion threshold, turn green, award points, save to the side shelf, and auto-advance.
+- **Zone-Aware Trace Completion (`assets/js/app.js`):** Added 3x3 bounding-box zone coverage checks (`coverage >= 78%`, `precision >= 50%`, all active glyph zones >= 55% covered) + 280ms multi-stroke grace window so letters like `A` or `অ` never auto-complete before every crossbar or stem is drawn.
+- **Solid-White Blue Logo (`assets/images/logo.png`, `favicon.png`):** Updated official solid-white `অ + Pen Nib` FB Blue logo & favicon across all pages (`?v=8`).
 - **Progressive Levels & Organized Dropdowns (`index.php`, `assets/js/app.js`, `assets/css/style.css`):** Replaced top filter pills with clean Subject (`Mix`, `বাংলা`, `English`, `আরবি`, `সংখ্যা`, `ফাঁকা খাতা`) and Level (`Level 1` 1-char -> `Level 2` 2-char -> `Level 3` words -> `Level 4` short sentences with auto-level-up) dropdowns, plus a scrollable queue bar with `LVL` badge and `<` / `>` buttons.
 - **Bottom Drawing Dock:** Added Pen & isolated-layer Eraser icon buttons (erasing ink without disturbing ruled lines or guide text) plus live stroke radius slider (`3px–20px`) with visual dot preview.
-- **New Facebook Blue `অ + Pen Nib` Logo (`assets/images/logo.png`, `favicon.png`):** Processed transparent rounded-square blue logo & favicon across header, footer, favicon, and schema (`?v=7`).
 
 ---
 

@@ -287,6 +287,7 @@
     let currentStroke = null;
     let drawing = false;
     let celebrating = false;
+    let completeTimer = null;
     let points = 0, doneCount = 0, streak = 0;
     const completedSet = new Set();
 
@@ -381,7 +382,7 @@
         } else {
           targetCtx.globalCompositeOperation = 'source-over';
           targetCtx.strokeStyle = strokeColor;
-          targetCtx.lineWidth = Math.max(s.w * widthBoost, widthBoost > 1 ? 22 : s.w) * coordScale;
+          targetCtx.lineWidth = Math.max(s.w * widthBoost, widthBoost > 1 ? 14 : s.w) * coordScale;
         }
         targetCtx.beginPath();
         targetCtx.moveTo(s.pts[0].x * coordScale, s.pts[0].y * coordScale);
@@ -418,8 +419,9 @@
       ctx.drawImage(inkCanvas, 0, 0, w, h);
     };
 
-    // Fixed coordinate-aligned pixel trace accuracy evaluator
+    // Zone-aware pixel trace accuracy evaluator (requires completing ALL parts of a letter/word)
     const evaluateTrace = () => {
+      if (completeTimer) { clearTimeout(completeTimer); completeTimer = null; }
       const g = currentGuide();
       if (!g || celebrating) return;
       if (!strokes.some((s) => s.tool === 'pen')) {
@@ -430,7 +432,7 @@
       const rect = khataCanvas.getBoundingClientRect();
       const w = Math.max(300, Math.round(rect.width));
       const h = Math.max(250, Math.round(rect.height));
-      const sw = 260;
+      const sw = 280;
       const scale = sw / w;
       const sh = Math.round(h * scale);
 
@@ -439,47 +441,85 @@
       const tCtx = cTarget.getContext('2d'), hCtx = cHalo.getContext('2d'), uCtx = cUser.getContext('2d'), uwCtx = cUserWide.getContext('2d');
 
       tCtx.scale(scale, scale); drawGuideText(tCtx, g, w, h, '#000', 0);
-      hCtx.scale(scale, scale); drawGuideText(hCtx, g, w, h, '#000', 30);
-      // Both user layers share EXACT same coordScale = scale; only widthBoost differs!
+      hCtx.scale(scale, scale); drawGuideText(hCtx, g, w, h, '#000', 22);
       renderStrokesToLayer(uCtx, '#000', scale, 1);
-      renderStrokesToLayer(uwCtx, '#000', scale, 2.8);
+      renderStrokesToLayer(uwCtx, '#000', scale, 1.65);
 
       const td = tCtx.getImageData(0, 0, sw, sh).data;
       const hd = hCtx.getImageData(0, 0, sw, sh).data;
       const ud = uCtx.getImageData(0, 0, sw, sh).data;
       const uwd = uwCtx.getImageData(0, 0, sw, sh).data;
 
+      // First pass: bounding box of target + global coverage & precision
       let targetPx = 0, coveredPx = 0, userPx = 0, onHaloPx = 0;
-      for (let i = 3; i < td.length; i += 4) {
-        const isT = td[i] > 40;
-        const isH = hd[i] > 30;
-        const isU = ud[i] > 40;
-        const isUW = uwd[i] > 40;
-        if (isT) { targetPx++; if (isUW) coveredPx++; }
-        if (isU) { userPx++; if (isH) onHaloPx++; }
+      let minX = sw, minY = sh, maxX = 0, maxY = 0;
+      for (let y = 0; y < sh; y++) {
+        for (let x = 0; x < sw; x++) {
+          const i = (y * sw + x) * 4 + 3;
+          const isT = td[i] > 45;
+          const isH = hd[i] > 30;
+          const isU = ud[i] > 40;
+          const isUW = uwd[i] > 40;
+          if (isT) {
+            targetPx++;
+            if (x < minX) minX = x; if (x > maxX) maxX = x;
+            if (y < minY) minY = y; if (y > maxY) maxY = y;
+            if (isUW) coveredPx++;
+          }
+          if (isU) { userPx++; if (isH) onHaloPx++; }
+        }
       }
-      if (targetPx < 15 || userPx < 10) {
+      if (targetPx < 15 || userPx < 12) {
         if (matchFill) matchFill.style.width = '0%';
         return;
       }
 
+      // Second pass: 3x3 zone coverage inside the glyph's bounding box so missing a crossbar or leg fails!
+      const bw = Math.max(1, maxX - minX + 1);
+      const bh = Math.max(1, maxY - minY + 1);
+      const zTot = new Array(9).fill(0);
+      const zCov = new Array(9).fill(0);
+      for (let y = minY; y <= maxY; y++) {
+        const zy = Math.min(2, Math.floor(((y - minY) / bh) * 3));
+        for (let x = minX; x <= maxX; x++) {
+          const i = (y * sw + x) * 4 + 3;
+          if (td[i] > 45) {
+            const zx = Math.min(2, Math.floor(((x - minX) / bw) * 3));
+            const zi = zy * 3 + zx;
+            zTot[zi]++;
+            if (uwd[i] > 40) zCov[zi]++;
+          }
+        }
+      }
+      let activeZones = 0, passedZones = 0;
+      for (let zi = 0; zi < 9; zi++) {
+        if (zTot[zi] >= Math.max(8, targetPx * 0.045)) {
+          activeZones++;
+          if (zCov[zi] / zTot[zi] >= 0.55) passedZones++;
+        }
+      }
+
       const coverage = coveredPx / targetPx;
       const precision = onHaloPx / userPx;
-      const pct = Math.min(100, Math.round((coverage * 0.72 + precision * 0.28) * 100));
-      const passed = coverage >= 0.56 && precision >= 0.42;
+      const zoneRatio = activeZones > 0 ? passedZones / activeZones : coverage;
+      const pct = Math.min(100, Math.round((coverage * 0.55 + zoneRatio * 0.30 + precision * 0.15) * 100));
+      const allPartsDone = activeZones === 0 || passedZones === activeZones;
+      const passed = coverage >= 0.78 && precision >= 0.50 && allPartsDone;
 
       if (matchFill) {
         matchFill.style.width = `${pct}%`;
         matchFill.classList.toggle('pass', passed);
       }
       if (matchStatus) {
-        matchStatus.textContent = isBnUi()
-          ? `ট্রেস অগ্রগতি: ${toBn(pct)}% · আরও একটু পূর্ণ করুন`
-          : `Trace progress: ${pct}% · Keep going`;
+        matchStatus.textContent = passed
+          ? (isBnUi() ? `✓ দারুণ! সম্পূর্ণ হয়েছে (${toBn(pct)}%)` : `✓ Complete (${pct}%)`)
+          : (isBnUi() ? `ট্রেস অগ্রগতি: ${toBn(pct)}% · বাকি অংশ সম্পূর্ণ করুন` : `Progress: ${pct}% · Finish all strokes`);
       }
 
       if (passed) {
-        completeLetter(pct);
+        completeTimer = setTimeout(() => {
+          if (!drawing && !celebrating) completeLetter(pct);
+        }, 280);
       }
     };
 
@@ -539,6 +579,7 @@
     };
 
     const resetForLetter = () => {
+      if (completeTimer) { clearTimeout(completeTimer); completeTimer = null; }
       celebrating = false;
       strokes = [];
       wrapEl?.classList.remove('success');
@@ -580,6 +621,7 @@
 
     khataCanvas.addEventListener('pointerdown', (e) => {
       if (celebrating) return;
+      if (completeTimer) { clearTimeout(completeTimer); completeTimer = null; }
       e.preventDefault();
       warmAudio();
       khataCanvas.setPointerCapture?.(e.pointerId);

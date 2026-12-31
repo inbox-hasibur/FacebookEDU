@@ -51,13 +51,13 @@ $ogImage   = $pageOgImage ?? ($baseUrl . '/assets/images/academy-educator.jpg');
     <meta name="twitter:description" content="<?= e($desc) ?>">
     <meta name="twitter:image" content="<?= e($ogImage) ?>">
 
-    <link rel="icon" type="image/png" href="assets/images/favicon.png?v=7">
-    <link rel="apple-touch-icon" href="assets/images/logo.png?v=7">
+    <link rel="icon" type="image/png" href="assets/images/favicon.png?v=8">
+    <link rel="apple-touch-icon" href="assets/images/logo.png?v=8">
     <meta name="theme-color" content="#1877F2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=7">
+    <link rel="stylesheet" href="assets/css/style.css?v=8">
 
     <?php if (!empty($pageSchema)): ?>
         <script type="application/ld+json"><?= json_encode($pageSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
