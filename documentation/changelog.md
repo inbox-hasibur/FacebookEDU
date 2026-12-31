@@ -2,14 +2,12 @@
 
 All notable incremental changes across sprints are tracked in this file.
 
-## [Launch & Polish] — 2026-12-31
-### Added
-- Live InfinityFree deployment on `https://facebookedu.page.gd` with SSL and automated GitHub Actions FTP deploy.
-- One-click `Student Demo` and `Admin Demo` auto-fill buttons on `login.php` with clean styling in `assets/css/style.css`.
-- Auto-loaded `AGENTS.md` workspace rules (excluded from FTP deploy in `.github/workflows/deploy.yml`) so documentation sync and 2–5 word GitHub pushes run automatically after every change.
-
-### Changed
-- Removed personal references from `login.php`, `config/site.php`, and `DEPLOY_INFINITYFREE.md`.
+## [Production Launch] — 2026-12-31
+### Added & Changed
+- Deployed live to `https://facebookedu.page.gd` with SSL via GitHub Actions FTP auto-deploy and InfinityFree MySQL (`config/db.php`).
+- Added one-click `Student Demo` and `Admin Demo` auto-fill buttons on `login.php` with clean styling in `assets/css/style.css`.
+- Removed personal label references from `login.php`, `config/site.php`, and `DEPLOY_INFINITYFREE.md`.
+- Added `AGENTS.md` with mandatory end-of-change documentation sync and natural 2–5 word GitHub commit/push rules, and excluded `AGENTS.md` from FTP deploys.
 
 ---
 
