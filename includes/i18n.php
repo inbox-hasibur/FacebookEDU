@@ -38,15 +38,18 @@ function fbedu_dict(): array
             'st1_v' => '২৫ দিন', 'st1_l' => 'Handwriting কোর্স',
             'st2_v' => 'Zoom + রেকর্ড', 'st2_l' => 'মডিউল সিস্টেম',
             'st3_v' => 'Class 1–8', 'st3_l' => 'ছোট যত্নশীল ব্যাচ',
-            'ba_before' => 'Day 1 · আগে', 'ba_after' => 'Day 25 · পরে', 'ba_hint' => '← স্লাইডার টেনে তুলনা করুন →',
+            'ba_before' => 'Day 1 · আগে', 'ba_after' => 'Day 25 · পরে', 'ba_hint' => 'স্লাইডার টেনে আগে ও পরের লেখা দেখুন',
 
             'sec_courses_t1' => 'জনপ্রিয়', 'sec_courses_t2' => 'কোর্সসমূহ',
             'sec_courses_p' => 'ছোট ব্যাচে লাইভ ক্লাস, প্রতিদিন WhatsApp-এ খাতা চেক এবং সাজানো রেকর্ডিং।',
-            'btn_all_courses' => 'সব কোর্স দেখুন', 'btn_details' => 'সিলেবাস ও ভর্তি',
+            'btn_all_courses' => 'সব কোর্স দেখুন', 'btn_details' => 'বিস্তারিত ও ভর্তি',
 
             'ab_sec_t1' => 'খেলার ছলে', 'ab_sec_t2' => 'Soroban Abacus',
-            'ab_sec_p' => 'নিচের বিডস ১, ২, ৩, ৪ তুলে উপরের ৫ নামান — ৪ + ৫ = ৯ ভয়েসসহ শুনুন!',
+            'ab_sec_p' => 'নিচের প্রতিটি ডেমো প্লে করে দেখুন কীভাবে ধাপে ধাপে বিডস সরিয়ে সংখ্যা বানাতে হয় — বাংলা বা English ভয়েসসহ!',
             'ab_cta' => 'পূর্ণাঙ্গ Abacus Lab',
+
+            'gal_t1' => 'আন্তরিক ও আনন্দময়', 'gal_t2' => 'শেখার পরিবেশ',
+            'gal_p' => 'প্রতিটি শিশুকে আলাদা মনোযোগ দিয়ে হাতের লেখা, ড্রয়িং, গণিত ও অ্যাবাকাসে দক্ষ করে তোলা হয়।',
 
             'how_t1' => 'সহজ ৩ ধাপে', 'how_t2' => 'অনলাইন ক্লাস',
             'h1_t' => '১. ব্যাচ ও WhatsApp গ্রুপ', 'h1_d' => 'প্রতিদিনের আপডেট ও খাতার ছবি দিয়ে সরাসরি শিক্ষিকার ফিডব্যাক।',
@@ -67,7 +70,7 @@ function fbedu_dict(): array
             // Sprint 2 Catalog, Course Details & Admission
             'flt_all' => 'সব কোর্স', 'flt_hw' => 'Handwriting', 'flt_dr' => 'Drawing', 'flt_ac' => 'English + Math', 'flt_ab' => 'Abacus',
             'dur_all' => 'সব মেয়াদ', 'dur_7' => '৭ দিন', 'dur_25' => '২৫ দিন', 'dur_mo' => 'মাসিক',
-            'sort_def' => 'সাজান: ডিফল্ট', 'sort_asc' => 'ফি: কম → বেশি', 'sort_desc' => 'ফি: বেশি → কম',
+            'sort_def' => 'সাজান: ডিফল্ট', 'sort_asc' => 'ফি: কম থেকে বেশি', 'sort_desc' => 'ফি: বেশি থেকে কম',
             'back_courses' => 'সব কোর্সে ফিরুন', 'lbl_batches' => 'চলমান ও আসন্ন ব্যাচ',
             'lbl_syllabus' => 'মডিউল সিলেবাস', 'lbl_free_demo' => 'ফ্রি ডেমো',
             'form_title' => 'অনলাইন ভর্তি ফর্ম', 'form_sub' => 'নিচের তথ্য পূরণ করে সিট কনফার্ম করুন।',
@@ -92,15 +95,18 @@ function fbedu_dict(): array
             'st1_v' => '25 Days', 'st1_l' => 'Handwriting Course',
             'st2_v' => 'Zoom + VOD', 'st2_l' => 'Recorded Modules',
             'st3_v' => 'Class 1–8', 'st3_l' => 'Small Care Batches',
-            'ba_before' => 'Day 1 · Before', 'ba_after' => 'Day 25 · After', 'ba_hint' => '← Drag slider to compare →',
+            'ba_before' => 'Day 1 · Before', 'ba_after' => 'Day 25 · After', 'ba_hint' => 'Drag slider to compare before and after',
 
             'sec_courses_t1' => 'Popular', 'sec_courses_t2' => 'Courses',
             'sec_courses_p' => 'Live Zoom batches, daily WhatsApp khata review, and clean module recordings.',
-            'btn_all_courses' => 'All Courses', 'btn_details' => 'Syllabus & Enroll',
+            'btn_all_courses' => 'All Courses', 'btn_details' => 'View & Enroll',
 
             'ab_sec_t1' => 'Play & Learn', 'ab_sec_t2' => 'Soroban Abacus',
-            'ab_sec_p' => 'Lift 1, 2, 3, 4 below and drop 5 from above — hear 4 + 5 = 9 aloud!',
+            'ab_sec_p' => 'Tap any animated demo below to watch step-by-step how beads build numbers — with instant Bangla or English voice!',
             'ab_cta' => 'Open Abacus Lab',
+
+            'gal_t1' => 'A warm, focused', 'gal_t2' => 'learning atmosphere',
+            'gal_p' => 'Every child gets personal attention across handwriting, drawing, school basics, and mental math.',
 
             'how_t1' => 'How online batches', 'how_t2' => 'work',
             'h1_t' => '1. Batch & WhatsApp Group', 'h1_d' => 'Daily schedule alerts and personal teacher review on notebook photos.',
@@ -121,7 +127,7 @@ function fbedu_dict(): array
             // Sprint 2 Catalog, Course Details & Admission
             'flt_all' => 'All', 'flt_hw' => 'Handwriting', 'flt_dr' => 'Drawing', 'flt_ac' => 'English + Math', 'flt_ab' => 'Abacus',
             'dur_all' => 'All Durations', 'dur_7' => '7 Days', 'dur_25' => '25 Days', 'dur_mo' => 'Monthly',
-            'sort_def' => 'Sort: Default', 'sort_asc' => 'Fee: Low → High', 'sort_desc' => 'Fee: High → Low',
+            'sort_def' => 'Sort: Default', 'sort_asc' => 'Fee: Low to High', 'sort_desc' => 'Fee: High to Low',
             'back_courses' => 'Back to Courses', 'lbl_batches' => 'Open Batches',
             'lbl_syllabus' => 'Module Syllabus', 'lbl_free_demo' => 'Free Demo',
             'form_title' => 'Online Admission Form', 'form_sub' => 'Reserve your child’s seat in the upcoming batch.',
@@ -176,6 +182,31 @@ function wa_url(string $msg = 'Assalamu Alaikum, আমি কোর্স ও �
 {
     $num = preg_replace('/\D+/', '', (string) fbedu_config('whatsapp_number', '8801700000000'));
     return 'https://wa.me/' . $num . '?text=' . rawurlencode($msg);
+}
+
+function brand_logo_svg(int $size = 34): string
+{
+    $id = 'fbG' . $size;
+    return '<svg viewBox="0 0 64 64" width="' . $size . '" height="' . $size . '" fill="none" aria-hidden="true">'
+        . '<defs><linearGradient id="' . $id . '" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">'
+        . '<stop offset="0%" stop-color="#14b8a6"/><stop offset="55%" stop-color="#0f766e"/><stop offset="100%" stop-color="#111827"/>'
+        . '</linearGradient></defs>'
+        . '<rect width="64" height="64" rx="18" fill="url(#' . $id . ')"/>'
+        . '<path d="M16 44.5C21.5 41.2 27.2 41.2 32 44.5C36.8 41.2 42.5 41.2 48 44.5V23.5C42.5 20.5 36.8 20.5 32 23.8C27.2 20.5 21.5 20.5 16 23.5V44.5Z" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>'
+        . '<path d="M32 23.8V44.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>'
+        . '<path d="M32 13L35.4 19.6L32 22.8L28.6 19.6L32 13Z" fill="#fde68a"/>'
+        . '<circle cx="48.5" cy="15.5" r="3" fill="#99f6e4"/>'
+        . '</svg>';
+}
+
+function course_image(string $cat): string
+{
+    return match ($cat) {
+        'handwriting' => 'assets/images/course-handwriting.jpg',
+        'drawing'     => 'assets/images/course-drawing.jpg',
+        'academic'    => 'assets/images/course-academic.jpg',
+        default       => 'assets/images/course-abacus.jpg',
+    };
 }
 
 function cat_icon(string $cat): string

@@ -13,6 +13,7 @@ $wa      = wa_url();
 <section class="hero">
     <div class="wrap">
         <div class="hero-center">
+            <span class="hero-badge"><?= fbedu_lang() === 'bn' ? 'লাইভ অনলাইন একাডেমি · Class 1–8' : 'Live Online Academy · Class 1–8' ?></span>
             <h1>
                 <span data-i18n="hero_t1"><?= e(t('hero_t1')) ?></span>
                 <span class="tone-muted" data-i18n="hero_t2"><?= e(t('hero_t2')) ?></span>
@@ -48,10 +49,6 @@ $wa      = wa_url();
                 </div>
                 <input type="range" min="6" max="94" value="50" class="ba-range" id="baRangeInput" aria-label="Compare Day 1 and Day 25 handwriting">
             </div>
-            <div class="ba-foot">
-                <span data-i18n="ba_hint"><?= e(t('ba_hint')) ?></span>
-                <span>Day 1 &harr; Day 25</span>
-            </div>
         </div>
     </div>
 </section>
@@ -65,18 +62,21 @@ $wa      = wa_url();
 
         <div class="grid-4">
             <?php foreach ($courses as $c): ?>
-                <article class="card">
-                    <div class="ico" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><?= cat_icon($c['category']) ?></svg>
+                <a href="course.php?slug=<?= e($c['slug']) ?>" class="card course-card">
+                    <div class="course-thumb">
+                        <img src="<?= e(course_image($c['category'])) ?>" alt="<?= e(field_loc($c, 'title')) ?>" loading="lazy">
+                        <span class="thumb-pill"><?= e(field_loc($c, 'duration')) ?></span>
                     </div>
-                    <span class="meta-tag"><?= e(field_loc($c, 'tag')) ?></span>
-                    <h3><?= e(field_loc($c, 'title')) ?></h3>
-                    <p><?= e(field_loc($c, 'summary')) ?></p>
-                    <div class="card-foot">
-                        <span><?= e(fmt_fee((int) $c['fee_bdt'], $c['billing_cycle'])) ?></span>
-                        <a href="course.php?slug=<?= e($c['slug']) ?>"><span data-i18n="btn_details"><?= e(t('btn_details')) ?></span> &rarr;</a>
+                    <div class="course-body">
+                        <span class="meta-tag"><?= e(field_loc($c, 'tag')) ?></span>
+                        <h3><?= e(field_loc($c, 'title')) ?></h3>
+                        <p><?= e(field_loc($c, 'summary')) ?></p>
+                        <div class="card-foot">
+                            <span class="fee-val"><?= e(fmt_fee((int) $c['fee_bdt'], $c['billing_cycle'])) ?></span>
+                            <span class="card-cta" data-i18n="btn_details"><?= e(t('btn_details')) ?></span>
+                        </div>
                     </div>
-                </article>
+                </a>
             <?php endforeach; ?>
         </div>
     </div>
@@ -85,14 +85,17 @@ $wa      = wa_url();
 <section class="sec" id="abacus-lab">
     <div class="wrap grid-2">
         <div>
+            <span class="eyebrow-pill"><?= fbedu_lang() === 'bn' ? 'অ্যানিমেটেড স্টেপ-বাই-স্টেপ ডেমো' : 'Animated Step-by-Step Demos' ?></span>
             <h2><span data-i18n="ab_sec_t1"><?= e(t('ab_sec_t1')) ?></span> <span class="tone-muted" data-i18n="ab_sec_t2"><?= e(t('ab_sec_t2')) ?></span></h2>
             <p style="margin-top:0.75rem;" data-i18n="ab_sec_p"><?= e(t('ab_sec_p')) ?></p>
 
-            <div class="chips" role="group" aria-label="Abacus challenges">
-                <button type="button" class="chip" data-abacus-target="9">৯ (৪+৫)</button>
-                <button type="button" class="chip" data-abacus-target="27">২৭ বানাও</button>
-                <button type="button" class="chip" data-abacus-target="158">১৫৮ বানাও</button>
-                <button type="button" class="chip" data-abacus-target="random">🎲 র‍্যান্ডম</button>
+            <div class="demo-panel-label"><?= fbedu_lang() === 'bn' ? 'প্লে করে শিখুন কীভাবে সংখ্যা বানাতে হয়:' : 'Play an animated guide:' ?></div>
+            <div class="chips" role="group" aria-label="Animated Soroban demos">
+                <button type="button" class="chip chip-play" data-soro-demo="add45">▶ ৯ (৪ + ৫)</button>
+                <button type="button" class="chip chip-play" data-soro-demo="make27">▶ ২৭ বানাও</button>
+                <button type="button" class="chip chip-play" data-soro-demo="make158">▶ ১৫৮ বানাও</button>
+                <button type="button" class="chip chip-play" data-soro-demo="add2455">▶ ২৪ + ৫৫ = ৭৯</button>
+                <button type="button" class="chip" data-abacus-target="random">🎲 নিজে চেষ্টা</button>
             </div>
 
             <div class="actions">
@@ -107,11 +110,41 @@ $wa      = wa_url();
 <section class="sec sec-soft">
     <div class="wrap">
         <div class="sec-head">
+            <h2><span data-i18n="gal_t1"><?= e(t('gal_t1')) ?></span> <span class="tone-muted" data-i18n="gal_t2"><?= e(t('gal_t2')) ?></span></h2>
+            <p data-i18n="gal_p"><?= e(t('gal_p')) ?></p>
+        </div>
+
+        <div class="showcase-grid">
+            <div class="showcase-main">
+                <img src="assets/images/academy-educator.jpg" alt="Live online class mentoring" loading="lazy">
+                <div class="showcase-cap">
+                    <strong><?= fbedu_lang() === 'bn' ? 'প্রতিটি ক্লাসে সরাসরি গাইডলাইন' : 'Personal live guidance in every session' ?></strong>
+                    <span><?= fbedu_lang() === 'bn' ? 'Zoom লাইভ ক্লাস + প্রতিদিনের খাতা মূল্যায়ন' : 'Live Zoom classes + daily notebook review' ?></span>
+                </div>
+            </div>
+            <div class="showcase-side">
+                <div class="showcase-tile">
+                    <img src="assets/images/course-academic.jpg" alt="Students learning together" loading="lazy">
+                    <span><?= fbedu_lang() === 'bn' ? 'ছোট যত্নশীল ব্যাচ (১২–১৫ জন)' : 'Small focused batches (12–15 kids)' ?></span>
+                </div>
+                <div class="showcase-tile">
+                    <img src="assets/images/course-abacus.jpg" alt="Kid practicing Soroban abacus" loading="lazy">
+                    <span><?= fbedu_lang() === 'bn' ? 'খেলার ছলে দ্রুত মানসিক গণনা' : 'Joyful speed mental math practice' ?></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="sec">
+    <div class="wrap">
+        <div class="sec-head">
             <h2><span data-i18n="how_t1"><?= e(t('how_t1')) ?></span> <span class="tone-muted" data-i18n="how_t2"><?= e(t('how_t2')) ?></span></h2>
         </div>
         <div class="grid-3">
             <?php for ($i = 1; $i <= 3; $i++): ?>
-                <div class="card">
+                <div class="card step-card">
+                    <span class="step-num">0<?= $i ?></span>
                     <h3 data-i18n="h<?= $i ?>_t"><?= e(t("h{$i}_t")) ?></h3>
                     <p data-i18n="h<?= $i ?>_d"><?= e(t("h{$i}_d")) ?></p>
                 </div>
@@ -120,7 +153,7 @@ $wa      = wa_url();
     </div>
 </section>
 
-<section class="sec">
+<section class="sec" style="padding-top:0;">
     <div class="wrap">
         <div class="cta-box">
             <div>

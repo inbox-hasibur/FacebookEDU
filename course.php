@@ -82,11 +82,18 @@ require __DIR__ . '/includes/header.php';
 
 <section class="sec">
     <div class="wrap">
-        <a href="courses.php" class="back-link">&larr; <span data-i18n="back_courses"><?= e(t('back_courses')) ?></span></a>
+        <a href="courses.php" class="back-link">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            <span data-i18n="back_courses"><?= e(t('back_courses')) ?></span>
+        </a>
 
         <div class="detail-grid">
             <!-- LEFT COLUMN: Overview, Batches & Module-by-Module Syllabus -->
             <div>
+                <div class="detail-cover">
+                    <img src="<?= e(course_image($course['category'])) ?>" alt="<?= e(field_loc($course, 'title')) ?>">
+                </div>
+
                 <div class="detail-badges">
                     <span class="pill-tag"><?= e(field_loc($course, 'duration')) ?></span>
                     <span class="pill-tag muted"><?= e(field_loc($course, 'age_group')) ?></span>

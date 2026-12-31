@@ -9,7 +9,7 @@ $desc   = $pageDesc ?? fbedu_config('tagline_bn');
 $active = $activePage ?? 'home';
 $user   = auth_user();
 $portalHref  = $user ? ($user['role'] === 'admin' ? 'admin.php' : 'portal.php') : 'login.php';
-$portalLabel = $user ? ($user['role'] === 'admin' ? 'Admin' : 'ক্লাসরুম') : 'পোর্টাল';
+$portalLabel = $user ? ($user['role'] === 'admin' ? 'Admin' : 'Portal') : 'Login';
 ?>
 <!DOCTYPE html>
 <html lang="<?= e($lang) ?>">
@@ -18,21 +18,23 @@ $portalLabel = $user ? ($user['role'] === 'admin' ? 'Admin' : 'ক্লাস�
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($title) ?></title>
     <meta name="description" content="<?= e($desc) ?>">
-    <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg?v=3">
+    <link rel="apple-touch-icon" href="assets/images/favicon.svg?v=3">
+    <meta name="theme-color" content="#0f766e">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css?v=3">
 </head>
 <body class="lang-<?= e($lang) ?>">
     <header class="topbar">
         <div class="wrap topbar-in">
-            <a href="index.php" class="brand">
-                <svg viewBox="0 0 32 32" width="30" height="30" fill="none" aria-hidden="true">
-                    <rect width="32" height="32" rx="9" fill="#0f766e"/>
-                    <path d="M9 22.5L11.8 13.5L20.8 8.5L23.5 11.2L18.5 20.2L9 22.5Z" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/>
-                </svg>
-                <span><?= e($site) ?></span>
+            <a href="index.php" class="brand" aria-label="<?= e($site) ?> Home">
+                <?= brand_logo_svg(34) ?>
+                <span class="brand-text">
+                    <strong><?= e($site) ?></strong>
+                    <small>Online Academy</small>
+                </span>
             </a>
 
             <nav class="nav-links" aria-label="Primary">

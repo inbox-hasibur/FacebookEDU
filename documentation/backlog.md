@@ -33,3 +33,11 @@
 - [x] Teacher Admin Dashboard (`admin.php`): approve/reject pending admissions with automatic student portal account creation & WhatsApp login share
 - [x] Admin management for Batches (create new batch & update daily Zoom/WhatsApp links), Modules, Recorded YouTube Lesson URLs, Course Fees, and Admin Password Change
 - [x] InfinityFree deployment hardening (`facebookedu.page.gd` guide, real MySQL bcrypt seed hashes, configurable `FTP_SERVER_DIR`)
+
+## Sprint 5 — Visual Redesign, Authentic Media & Bilingual Abacus Upgrade
+- [x] Generate and optimize authentic academy photography for all 4 courses and educator showcase (`assets/images/course-*.jpg`, `academy-educator.jpg`)
+- [x] Upgrade brand emblem logo and favicon across header, footer, and browser tabs (`assets/images/favicon.svg`, `brand_logo_svg()`)
+- [x] High-contrast black-background / white-text active navigation pills and English `Login` top-right CTA
+- [x] Full-card clickable photographic course cards and removal of decorative Unicode arrow captions across pages
+- [x] Redesign rounded Soroban Abacus with low-latency `pointerdown` wooden SFX and playable step-by-step animated number demos
+- [x] Upgrade Abacus Lab (`abacus.php`) with unified Soroban + Hand Abacus dual view, live 0–99 sync, refined Hand Abacus SVG, and dedicated local `বাংলা | EN` voice & digit toggle

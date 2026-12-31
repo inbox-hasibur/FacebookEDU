@@ -9,7 +9,13 @@
         <div class="wrap">
             <div class="footer-grid">
                 <div>
-                    <a href="index.php" class="brand"><span><?= e($site) ?></span></a>
+                    <a href="index.php" class="brand">
+                        <?= brand_logo_svg(30) ?>
+                        <span class="brand-text">
+                            <strong><?= e($site) ?></strong>
+                            <small>Online Academy</small>
+                        </span>
+                    </a>
                     <p style="margin-top:0.6rem;max-width:34ch;" data-i18n="ft_about"><?= e(t('ft_about')) ?></p>
                 </div>
                 <div>
@@ -60,6 +66,6 @@
     </nav>
 
     <script>window.FBEDU_I18N = <?= $dictJson ?>;</script>
-    <script src="assets/js/app.js" defer></script>
+    <script src="assets/js/app.js?v=3" defer></script>
 </body>
 </html>

@@ -77,7 +77,7 @@ require __DIR__ . '/includes/header.php';
 
         <?php if (empty($enrollments)): ?>
             <div class="notice">
-                এখনো কোনো অ্যাপ্রুভড কোর্স নেই। <a href="courses.php" style="color:var(--accent);font-weight:700;">কোর্স দেখুন ও ভর্তি হোন &rarr;</a>
+                এখনো কোনো অ্যাপ্রুভড কোর্স নেই। <a href="courses.php" style="color:var(--accent);font-weight:700;">কোর্স দেখুন ও ভর্তি হোন</a>
             </div>
         <?php else: ?>
             <!-- Switch Enrolled Courses if more than 1 -->

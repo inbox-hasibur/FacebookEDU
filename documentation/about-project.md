@@ -62,12 +62,12 @@ FacebookEDU/
 │   └── soroban.php               # Reusable 4-column walnut Soroban component
 ├── assets/
 │   ├── css/style.css             # Single minimal design system stylesheet
-│   ├── js/app.js                 # Single client script (i18n, slider, Hand-Abacus, Soroban)
-│   └── images/                   # Khata before/after PNGs, studio SVG, favicon
-├── index.php                     # Landing page (Hero, Slider, Courses, Soroban)
-├── courses.php                   # DB-powered filterable catalog
-├── course.php                    # Course details, syllabus, batches & admission form
-├── abacus.php                    # 3-tab Lab: 0–99 Hand-Abacus, Soroban Quiz & Videos
+│   ├── js/app.js                 # Single client script (i18n, slider, synced Soroban & Hand-Abacus)
+│   └── images/                   # Course & educator photos, khata before/after PNGs, upgraded favicon
+├── index.php                     # Landing page (Hero, Slider, Photo Courses, Animated Soroban, Showcase)
+├── courses.php                   # DB-powered filterable catalog with full-card links
+├── course.php                    # Course details, cover photo, syllabus, batches & admission form
+├── abacus.php                    # Dual Lab: Unified Soroban + 0–99 Hand-Abacus (local BN/EN voice) & Videos
 ├── about.php                     # Teacher story & FAQ
 ├── login.php                     # Student & Admin login
 ├── logout.php                    # Session logout

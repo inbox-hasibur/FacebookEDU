@@ -54,28 +54,31 @@ $cats = [
         <?php if (empty($courses)): ?>
             <div class="notice">
                 <?= fbedu_lang() === 'bn' ? 'এই ফিল্টারে কোনো কোর্স পাওয়া যায়নি।' : 'No courses match these filters.' ?>
-                <a href="courses.php" style="color:var(--accent);font-weight:700;margin-left:0.5rem;"><?= e(t('flt_all')) ?> &rarr;</a>
+                <a href="courses.php" style="color:var(--accent);font-weight:700;margin-left:0.5rem;"><?= e(t('flt_all')) ?></a>
             </div>
         <?php else: ?>
             <div class="grid-4">
                 <?php foreach ($courses as $c): ?>
-                    <article class="card" id="<?= e($c['slug']) ?>">
-                        <div class="ico" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><?= cat_icon($c['category']) ?></svg>
+                    <a href="course.php?slug=<?= e($c['slug']) ?>" class="card course-card" id="<?= e($c['slug']) ?>">
+                        <div class="course-thumb">
+                            <img src="<?= e(course_image($c['category'])) ?>" alt="<?= e(field_loc($c, 'title')) ?>" loading="lazy">
+                            <span class="thumb-pill"><?= e(field_loc($c, 'duration')) ?></span>
                         </div>
-                        <span class="meta-tag"><?= e(field_loc($c, 'tag')) ?></span>
-                        <h3><?= e(field_loc($c, 'title')) ?></h3>
-                        <p><?= e(field_loc($c, 'summary')) ?></p>
-                        <div class="course-submeta">
-                            <span><?= bn_digits((int) $c['module_count']) ?> <?= fbedu_lang() === 'bn' ? 'মডিউল' : 'Modules' ?></span>
-                            <span>&middot;</span>
-                            <span><?= bn_digits((int) $c['open_batches']) ?> <?= fbedu_lang() === 'bn' ? 'চলমান ব্যাচ' : 'Open Batches' ?></span>
+                        <div class="course-body">
+                            <span class="meta-tag"><?= e(field_loc($c, 'tag')) ?></span>
+                            <h3><?= e(field_loc($c, 'title')) ?></h3>
+                            <p><?= e(field_loc($c, 'summary')) ?></p>
+                            <div class="course-submeta">
+                                <span><?= bn_digits((int) $c['module_count']) ?> <?= fbedu_lang() === 'bn' ? 'মডিউল' : 'Modules' ?></span>
+                                <span>&middot;</span>
+                                <span><?= bn_digits((int) $c['open_batches']) ?> <?= fbedu_lang() === 'bn' ? 'চলমান ব্যাচ' : 'Open Batches' ?></span>
+                            </div>
+                            <div class="card-foot">
+                                <span class="fee-val"><?= e(fmt_fee((int) $c['fee_bdt'], $c['billing_cycle'])) ?></span>
+                                <span class="card-cta" data-i18n="btn_details"><?= e(t('btn_details')) ?></span>
+                            </div>
                         </div>
-                        <div class="card-foot">
-                            <span><?= e(fmt_fee((int) $c['fee_bdt'], $c['billing_cycle'])) ?></span>
-                            <a href="course.php?slug=<?= e($c['slug']) ?>"><span data-i18n="btn_details"><?= e(t('btn_details')) ?></span> &rarr;</a>
-                        </div>
-                    </article>
+                    </a>
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>

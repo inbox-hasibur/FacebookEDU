@@ -1,27 +1,32 @@
 <?php
-/** Reusable Realistic Walnut Soroban Abacus Component */
+/** Reusable Rounded Walnut Soroban Abacus Component with Local BN/EN Toggle */
 $rods = [
-    ['p' => 1000, 'l' => 'হাজার', 'dot' => true],
-    ['p' => 100,  'l' => 'শতক',   'dot' => false],
-    ['p' => 10,   'l' => 'দশক',   'dot' => false],
-    ['p' => 1,    'l' => 'একক',   'dot' => true],
+    ['p' => 1000, 'bn' => 'হাজার', 'en' => '1000s', 'dot' => true],
+    ['p' => 100,  'bn' => 'শতক',   'en' => '100s',  'dot' => false],
+    ['p' => 10,   'bn' => 'দশক',   'en' => '10s',   'dot' => false],
+    ['p' => 1,    'bn' => 'একক',   'en' => '1s',    'dot' => true],
 ];
+$initLang = fbedu_lang();
 ?>
-<div class="soroban" id="sorobanWidget" aria-label="Interactive Walnut Soroban Abacus">
+<div class="soroban" id="sorobanWidget" aria-label="Interactive Rounded Soroban Abacus">
     <div class="soro-top">
-        <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-            <span class="soro-num" id="sorobanReadout">০০০০</span>
+        <div class="soro-top-left">
+            <span class="soro-num" id="sorobanReadout"><?= $initLang === 'bn' ? '০০০০' : '0000' ?></span>
             <span class="soro-target" id="sorobanTargetBadge" hidden></span>
         </div>
-        <div style="display:flex;gap:0.35rem;">
-            <button type="button" class="soro-btn" id="sorobanSoundBtn">🔊 Voice</button>
-            <button type="button" class="soro-btn" id="sorobanReset">↺ রিসেট</button>
+        <div class="soro-controls">
+            <div class="ab-lang-pill" role="group" aria-label="Abacus language">
+                <button type="button" class="ab-lang-opt<?= $initLang === 'bn' ? ' active' : '' ?>" data-ab-lang="bn">বাংলা</button>
+                <button type="button" class="ab-lang-opt<?= $initLang === 'en' ? ' active' : '' ?>" data-ab-lang="en">EN</button>
+            </div>
+            <button type="button" class="soro-btn" id="sorobanSoundBtn" data-sound-btn>🔊 Voice</button>
+            <button type="button" class="soro-btn" id="sorobanReset" title="Reset">↺</button>
         </div>
     </div>
 
     <div class="soro-formula" aria-live="polite">
-        <span id="sorobanFormulaExpr">০ · বিডস ক্লিক করে গুনুন</span>
-        <small>উপরে ৫ · নিচে ১</small>
+        <span id="sorobanFormulaExpr"><?= $initLang === 'bn' ? '০ · বিডস ট্যাপ করুন বা ডেমো প্লে করুন' : '0 · Tap beads or play a demo' ?></span>
+        <small id="sorobanRuleHint"><?= $initLang === 'bn' ? 'উপরে ৫ · নিচে ১' : 'Top 5 · Bottom 1' ?></small>
     </div>
 
     <div class="soro-board">
@@ -37,8 +42,8 @@ $rods = [
                     <?php endfor; ?>
                 </div>
                 <div class="rod-foot">
-                    <span class="rod-val">০</span>
-                    <span class="rod-lbl"><?= $r['l'] ?></span>
+                    <span class="rod-val"><?= $initLang === 'bn' ? '০' : '0' ?></span>
+                    <span class="rod-lbl" data-bn="<?= e($r['bn']) ?>" data-en="<?= e($r['en']) ?>"><?= e($r[$initLang]) ?></span>
                 </div>
             </div>
         <?php endforeach; ?>

@@ -2,6 +2,16 @@
 
 All notable incremental changes across sprints are tracked in this file.
 
+## [Sprint 5 — Visual Redesign & Bilingual Abacus Lab] — 2026-12-31
+### Added & Changed
+- **Authentic Academy Photography:** Added optimized (~60–85 KB) editorial photos (`course-handwriting.jpg`, `course-drawing.jpg`, `course-academic.jpg`, `course-abacus.jpg`, `academy-educator.jpg`) across course cards, course detail banners, homepage showcase grid, and About page.
+- **Brand Logo & Navigation Polish:** Upgraded gradient open-book & nib logo emblem + favicon (`assets/images/favicon.svg`, `brand_logo_svg()`), high-contrast black-background / white-text active navigation state on desktop and mobile, and clean English `Login` button in the top-right header.
+- **Clickable Cards & Clean Typography:** Converted entire course cards on `index.php` and `courses.php` into full-card clickable links and removed decorative Unicode arrow captions (`←`, `→`, `↔`) across templates.
+- **Rounded Soroban & Low-Latency Audio:** Redesigned Soroban with smooth rounded frame, beam, and tactile pill beads; switched bead/finger taps to `pointerdown` with pre-warmed Web Audio woody click SFX; added playable step-by-step animated number demos (`4+5=9`, `27`, `158`, `24+55=79`) with active bead glow.
+- **Unified Dual Abacus Lab & Local `বাংলা | EN` Switcher:** Updated `abacus.php` to display both Soroban and redesigned Hand Abacus together by default (with live 0–99 sync toggle), upgraded two-hand SVG proportions/details, and added dedicated local `বাংলা | EN` controls syncing digits, labels, and natural Bangla/English TTS voices.
+
+---
+
 ## [Production Launch] — 2026-12-31
 ### Added & Changed
 - Deployed live to `https://facebookedu.page.gd` with SSL via GitHub Actions FTP auto-deploy and InfinityFree MySQL (`config/db.php`).

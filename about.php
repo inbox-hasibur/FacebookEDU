@@ -3,21 +3,34 @@ $activePage = 'about';
 $pageTitle  = 'পরিচিতি';
 require __DIR__ . '/includes/header.php';
 
-$photo = trim((string) fbedu_config('teacher_photo_url', '')) ?: 'assets/images/teacher-desk.svg';
+$photo = trim((string) fbedu_config('teacher_photo_url', '')) ?: 'assets/images/academy-educator.jpg';
 ?>
 
 <section class="sec">
     <div class="wrap grid-2">
         <div>
+            <span class="eyebrow-pill"><?= e(fbedu_lang() === 'bn' ? fbedu_config('teacher_name_bn') : fbedu_config('teacher_name_en')) ?></span>
             <h1><span data-i18n="about_t1"><?= e(t('about_t1')) ?></span> <span class="tone-muted" data-i18n="about_t2"><?= e(t('about_t2')) ?></span></h1>
             <p style="margin-top:0.85rem;" data-i18n="about_p"><?= e(t('about_p')) ?></p>
+
+            <div class="about-points">
+                <div>
+                    <strong><?= fbedu_lang() === 'bn' ? 'প্রতিদিনের খাতা মূল্যায়ন' : 'Daily Khata Feedback' ?></strong>
+                    <span><?= fbedu_lang() === 'bn' ? 'WhatsApp গ্রুপে প্রতি শিক্ষার্থীর লেখায় ব্যক্তিগত মন্তব্য।' : 'Personal teacher review on every child’s notebook.' ?></span>
+                </div>
+                <div>
+                    <strong><?= fbedu_lang() === 'bn' ? 'লাইভ + সাজানো রেকর্ডিং' : 'Live + Recorded Modules' ?></strong>
+                    <span><?= fbedu_lang() === 'bn' ? 'ক্লাস মিস হলেও মডিউল থেকে যেকোনো সময় রিভিশন।' : 'Structured replays saved inside the student portal.' ?></span>
+                </div>
+            </div>
+
             <div class="actions">
                 <a href="courses.php" class="btn btn-dark" data-i18n="hero_b1"><?= e(t('hero_b1')) ?></a>
                 <a href="<?= e(wa_url()) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-wa" data-i18n="cta_wa"><?= e(t('cta_wa')) ?></a>
             </div>
         </div>
-        <div class="card" style="padding:0.75rem;">
-            <img src="<?= e($photo) ?>" alt="Teaching studio" style="border-radius:10px;width:100%;">
+        <div class="about-photo-card">
+            <img src="<?= e($photo) ?>" alt="Lead Educator online teaching studio">
         </div>
     </div>
 </section>
