@@ -31,5 +31,6 @@ jobs:
             database/local.sqlite
             documentation/**
             AGENT.md
+            AGENTS.md
             DEPLOY_INFINITYFREE.md
             README.md

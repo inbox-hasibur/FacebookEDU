@@ -2,6 +2,17 @@
 
 All notable incremental changes across sprints are tracked in this file.
 
+## [Launch & Polish] — 2026-12-31
+### Added
+- Live InfinityFree deployment on `https://facebookedu.page.gd` with SSL and automated GitHub Actions FTP deploy.
+- One-click `Student Demo` and `Admin Demo` auto-fill buttons on `login.php` with clean styling in `assets/css/style.css`.
+- Auto-loaded `AGENTS.md` workspace rules (excluded from FTP deploy in `.github/workflows/deploy.yml`) so documentation sync and 2–5 word GitHub pushes run automatically after every change.
+
+### Changed
+- Removed personal references from `login.php`, `config/site.php`, and `DEPLOY_INFINITYFREE.md`.
+
+---
+
 ## [Sprint 3 & Sprint 4] — 2026-12-30
 ### Added
 - **Interactive Hand-Abacus Lab (`abacus.php`):** 3-tab learning hub featuring an interactive 0–99 two-hand SVG Finger Math animator (left hand tens 10–90, right hand ones 1–9), slider/stepper controls, clickable fingers with voice feedback, and 3 playable step-by-step animations (`1–9`, `4 + 5 = 9`, `23 + 14 = 37`).
