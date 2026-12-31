@@ -41,3 +41,12 @@
 - [x] Full-card clickable photographic course cards and removal of decorative Unicode arrow captions across pages
 - [x] Redesign rounded Soroban Abacus with low-latency `pointerdown` wooden SFX and playable step-by-step animated number demos
 - [x] Upgrade Abacus Lab (`abacus.php`) with unified Soroban + Hand Abacus dual view, live 0–99 sync, refined Hand Abacus SVG, and dedicated local `বাংলা | EN` voice & digit toggle
+
+## Sprint 6 — 3D Three.js Soroban, Practice Pad, Dashboard Upgrades, Security & SEO/GEO
+- [x] Build interactive 3D Three.js Soroban Abacus (`assets/js/soroban3d.js`) with lathe-turned beads, procedural wood grain, raycasting, drag-to-orbit camera, and 2D/3D toggle synced with Hand Abacus
+- [x] Add Interactive Ruled Khata Handwriting Practice Pad (`#practice-pad`) on homepage with Bangla/English trace guides, undo, pen sizes, and PNG export
+- [x] Enforce strict 2-color monochrome + single brand accent palette across all pills, badges, cards, and Hand Abacus SVG
+- [x] Upgrade Student Portal (`portal.php`) with Previous/Next lesson navigation, quick practice lab shortcuts, and student password change
+- [x] Upgrade Admin Dashboard (`admin.php`) with Admissions search/status filter, Approved Revenue KPI, inline lesson video editor/delete, and current-password verification
+- [x] Harden security: strict `safe_http_url()` validation, lesson ownership authorization check, seat restoration on rejection, brute-force login cooldown, hardened session cookies + logout clearing, HTTP security headers
+- [x] Implement full SEO & GEO: dynamic canonical/OG/Twitter tags, JSON-LD schemas (`EducationalOrganization`, `Course`, `ItemList`, `FAQPage`, `WebApplication`), `robots.txt`, `sitemap.xml`, and `llms.txt`

@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $tab = 'admissions';
         } elseif ($act === 'reject_enrollment') {
             db_reject_enrollment((int) ($_POST['enrollment_id'] ?? 0));
-            $_SESSION['admin_flash'] = ['type' => 'ok', 'msg' => 'আবেদনটি বাতিল (Rejected) করা হয়েছে।'];
+            $_SESSION['admin_flash'] = ['type' => 'ok', 'msg' => 'আবেদনটি বাতিল করা হয়েছে এবং ব্যাচের সিট পুনরায় ফ্রি হয়েছে।'];
             $tab = 'admissions';
         } elseif ($act === 'update_batch') {
             db_update_batch(
@@ -39,14 +39,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 trim((string) ($_POST['whatsapp_link'] ?? '')),
                 isset($_POST['is_open']) ? 1 : 0
             );
-            $_SESSION['admin_flash'] = ['type' => 'ok', 'msg' => 'ব্যাচের Zoom ও WhatsApp লিংক আপডেট হয়েছে!'];
+            $_SESSION['admin_flash'] = ['type' => 'ok', 'msg' => 'ব্যাচের Zoom ও WhatsApp লিংক আপডেট হয়েছে।'];
             $tab = 'batches';
         } elseif ($act === 'add_module') {
             $cid = (int) ($_POST['course_id'] ?? 0);
             $tbn = trim((string) ($_POST['title_bn'] ?? ''));
             if ($cid > 0 && $tbn !== '') {
                 db_add_module($cid, $tbn, trim((string) ($_POST['title_en'] ?? '')));
-                $_SESSION['admin_flash'] = ['type' => 'ok', 'msg' => 'নতুন মডিউল যুক্ত হয়েছে!'];
+                $_SESSION['admin_flash'] = ['type' => 'ok', 'msg' => 'নতুন মডিউল যুক্ত হয়েছে।'];
             }
             $tab = 'videos';
         } elseif ($act === 'add_lesson') {
@@ -61,7 +61,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     trim((string) ($_POST['video_url'] ?? '')),
                     isset($_POST['is_free_preview']) ? 1 : 0
                 );
-                $_SESSION['admin_flash'] = ['type' => 'ok', 'msg' => 'নতুন ভিডিও লেসন যুক্ত হয়েছে!'];
+                $_SESSION['admin_flash'] = ['type' => 'ok', 'msg' => 'নতুন ভিডিও লেসন যুক্ত হয়েছে।'];
+            }
+            $tab = 'videos';
+        } elseif ($act === 'update_lesson_video') {
+            $lid = (int) ($_POST['lesson_id'] ?? 0);
+            if ($lid > 0) {
+                db_update_lesson_video($lid, trim((string) ($_POST['video_url'] ?? '')));
+                $_SESSION['admin_flash'] = ['type' => 'ok', 'msg' => 'লেসনের ভিডিও লিংক আপডেট হয়েছে।'];
+            }
+            $tab = 'videos';
+        } elseif ($act === 'delete_lesson') {
+            $lid = (int) ($_POST['lesson_id'] ?? 0);
+            if ($lid > 0) {
+                db_delete_lesson($lid);
+                $_SESSION['admin_flash'] = ['type' => 'ok', 'msg' => 'লেসনটি মুছে ফেলা হয়েছে।'];
             }
             $tab = 'videos';
         } elseif ($act === 'create_batch') {
@@ -78,7 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     trim((string) ($_POST['zoom_link'] ?? '')),
                     trim((string) ($_POST['whatsapp_link'] ?? ''))
                 );
-                $_SESSION['admin_flash'] = ['type' => 'ok', 'msg' => 'নতুন ব্যাচ তৈরি হয়েছে!'];
+                $_SESSION['admin_flash'] = ['type' => 'ok', 'msg' => 'নতুন ব্যাচ তৈরি হয়েছে।'];
             }
             $tab = 'batches';
         } elseif ($act === 'update_course') {
@@ -87,15 +101,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 (int) ($_POST['fee_bdt'] ?? 0),
                 trim((string) ($_POST['duration_bn'] ?? ''))
             );
-            $_SESSION['admin_flash'] = ['type' => 'ok', 'msg' => 'কোর্সের ফি ও মেয়াদ আপডেট হয়েছে!'];
+            $_SESSION['admin_flash'] = ['type' => 'ok', 'msg' => 'কোর্সের ফি ও মেয়াদ আপডেট হয়েছে।'];
             $tab = 'courses';
         } elseif ($act === 'change_password') {
+            $curPass = (string) ($_POST['current_password'] ?? '');
             $newPass = trim((string) ($_POST['new_password'] ?? ''));
-            if (strlen($newPass) < 6) {
+            if (!db_verify_user_password((int) $admin['id'], $curPass)) {
+                $_SESSION['admin_flash'] = ['type' => 'err', 'msg' => 'বর্তমান পাসওয়ার্ড সঠিক নয়।'];
+            } elseif (strlen($newPass) < 6) {
                 $_SESSION['admin_flash'] = ['type' => 'err', 'msg' => 'নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।'];
             } else {
                 db_change_password((int) $admin['id'], $newPass);
-                $_SESSION['admin_flash'] = ['type' => 'ok', 'msg' => 'আপনার অ্যাডমিন পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে!'];
+                $_SESSION['admin_flash'] = ['type' => 'ok', 'msg' => 'আপনার অ্যাডমিন পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে।'];
             }
             $tab = 'courses';
         }
@@ -109,19 +126,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $flash = $_SESSION['admin_flash'] ?? null;
 unset($_SESSION['admin_flash']);
 
-$enrollments = db_all_enrollments();
+$allEnrollments = db_all_enrollments();
+$statusFilter   = $_GET['status'] ?? '';
+$searchQuery    = trim((string) ($_GET['q'] ?? ''));
+$enrollments    = ($statusFilter !== '' || $searchQuery !== '')
+    ? db_all_enrollments($statusFilter ?: null, $searchQuery ?: null)
+    : $allEnrollments;
+
 $batches     = db_all_batches();
 $courses     = db_courses(null, null, 'default', true);
 
-$pendingCount  = count(array_filter($enrollments, fn($x) => $x['status'] === 'pending'));
-$approvedCount = count(array_filter($enrollments, fn($x) => $x['status'] === 'approved'));
-$openBatches   = count(array_filter($batches, fn($x) => (int) $x['is_open'] === 1));
+$pendingCount  = 0;
+$approvedCount = 0;
+$approvedRev   = 0;
+foreach ($allEnrollments as $x) {
+    if ($x['status'] === 'pending') $pendingCount++;
+    elseif ($x['status'] === 'approved') {
+        $approvedCount++;
+        $approvedRev += (int) $x['amount_bdt'];
+    }
+}
+$openBatches = count(array_filter($batches, fn($x) => (int) $x['is_open'] === 1));
 
 $selectedCourseId = (int) ($_GET['course'] ?? ($courses[0]['id'] ?? 1));
 $courseModules    = db_course_modules($selectedCourseId);
 
 $activePage = 'portal';
-$pageTitle  = 'শিক্ষিকা অ্যাডমিন প্যানেল';
+$pageTitle  = 'Admin Dashboard';
+$pageRobots = 'noindex, nofollow';
 $csrf       = fbedu_csrf_token();
 require __DIR__ . '/includes/header.php';
 ?>
@@ -130,18 +162,19 @@ require __DIR__ . '/includes/header.php';
     <div class="wrap">
         <div class="portal-head">
             <div>
+                <span class="eyebrow-pill">Admin Console</span>
                 <h1>অ্যাডমিন <span class="tone-muted">ড্যাশবোর্ড</span></h1>
-                <p>ভর্তি অ্যাপ্রুভ, ডেইলি Zoom/WhatsApp লিংক আপডেট এবং রেকর্ডেড ভিডিও মডিউল পরিচালনা করুন।</p>
+                <p>ভর্তি অ্যাপ্রুভ, ডেইলি Zoom/WhatsApp লিংক, রেকর্ডেড ভিডিও মডিউল ও কোর্স ফি পরিচালনা করুন।</p>
             </div>
-            <a href="logout.php" class="btn btn-ghost btn-sm" id="adminLogoutBtn">লগআউট</a>
+            <a href="logout.php" class="btn btn-dark btn-sm" id="adminLogoutBtn">Logout</a>
         </div>
 
-        <!-- Quick Stats -->
+        <!-- Quick KPI Stats -->
         <div class="grid-4" style="margin-bottom:1.5rem;">
             <div class="stat-card"><span>অপেক্ষমাণ ভর্তি</span><strong><?= bn_digits($pendingCount) ?></strong></div>
             <div class="stat-card"><span>অ্যাপ্রুভড শিক্ষার্থী</span><strong><?= bn_digits($approvedCount) ?></strong></div>
             <div class="stat-card"><span>চলমান ব্যাচ</span><strong><?= bn_digits($openBatches) ?></strong></div>
-            <div class="stat-card"><span>মোট কোর্স</span><strong><?= bn_digits(count($courses)) ?></strong></div>
+            <div class="stat-card"><span>মোট অনুমোদিত ফি</span><strong>৳<?= bn_digits(number_format($approvedRev)) ?></strong></div>
         </div>
 
         <!-- Flash Feedback + Auto-Created Student Login Share Card -->
@@ -160,7 +193,7 @@ require __DIR__ . '/includes/header.php';
                     <?php
                     $waLoginMsg = "Assalamu Alaikum! {$flash['student']}-এর ভর্তি কনফার্ম হয়েছে।\nStudent Portal লগইন:\nPhone: {$flash['phone']}"
                         . (!empty($flash['temp_pass']) ? "\nPassword: {$flash['temp_pass']}" : "\n(আপনার আগের পাসওয়ার্ড দিয়ে লগইন করুন)")
-                        . "\nপোর্টালে গিয়ে Zoom লাইভ লিংক ও রেকর্ডেড ক্লাস দেখতে পারবেন।";
+                        . "\nলগইন লিংক: https://facebookedu.page.gd/login.php";
                     $studentWa = 'https://wa.me/' . preg_replace('/\D+/', '', (str_starts_with($flash['phone'], '0') ? '88' . $flash['phone'] : $flash['phone'])) . '?text=' . rawurlencode($waLoginMsg);
                     ?>
                     <a href="<?= e($studentWa) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-sm" style="margin-top:0.65rem;">WhatsApp-এ লগইন তথ্য পাঠান</a>
@@ -173,18 +206,35 @@ require __DIR__ . '/includes/header.php';
             <a href="admin.php?tab=admissions" class="lab-tab<?= $tab === 'admissions' ? ' active' : '' ?>" id="adminTabAdmissions">ভর্তি আবেদন (<?= bn_digits($pendingCount) ?>)</a>
             <a href="admin.php?tab=batches" class="lab-tab<?= $tab === 'batches' ? ' active' : '' ?>" id="adminTabBatches">Zoom ও ব্যাচ লিংক</a>
             <a href="admin.php?tab=videos" class="lab-tab<?= $tab === 'videos' ? ' active' : '' ?>" id="adminTabVideos">মডিউল ও ভিডিও</a>
-            <a href="admin.php?tab=courses" class="lab-tab<?= $tab === 'courses' ? ' active' : '' ?>" id="adminTabCourses">কোর্স ফি</a>
+            <a href="admin.php?tab=courses" class="lab-tab<?= $tab === 'courses' ? ' active' : '' ?>" id="adminTabCourses">কোর্স ফি ও পাসওয়ার্ড</a>
         </div>
 
-        <!-- ==================== TAB 1: ADMISSIONS ==================== -->
+        <!-- ==================== TAB 1: ADMISSIONS (WITH SEARCH & FILTER) ==================== -->
         <?php if ($tab === 'admissions'): ?>
+            <form method="get" action="admin.php" class="filter-bar" style="margin-bottom:1.15rem;">
+                <input type="hidden" name="tab" value="admissions">
+                <div class="chips" style="margin-top:0;">
+                    <?php foreach (['' => 'সব', 'pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected'] as $stVal => $stLbl): ?>
+                        <a href="admin.php?tab=admissions<?= $stVal ? '&status=' . $stVal : '' ?><?= $searchQuery ? '&q=' . rawurlencode($searchQuery) : '' ?>" class="chip<?= $statusFilter === $stVal ? ' active' : '' ?>"><?= e($stLbl) ?></a>
+                    <?php endforeach; ?>
+                </div>
+                <div class="filter-selects">
+                    <?php if ($statusFilter): ?><input type="hidden" name="status" value="<?= e($statusFilter) ?>"><?php endif; ?>
+                    <input type="search" name="q" value="<?= e($searchQuery) ?>" class="search-sm" placeholder="নাম, ফোন বা Ref খুঁজুন...">
+                    <button type="submit" class="btn btn-dark btn-sm">খুঁজুন</button>
+                </div>
+            </form>
+
             <div class="admin-list">
+                <?php if (empty($enrollments)): ?>
+                    <div class="notice">কোনো ভর্তি আবেদন পাওয়া যায়নি।</div>
+                <?php endif; ?>
                 <?php foreach ($enrollments as $en): ?>
                     <div class="admin-row">
                         <div>
                             <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
                                 <strong><?= e($en['student_name']) ?></strong>
-                                <span class="pill-tag <?= $en['status'] === 'approved' ? '' : ($en['status'] === 'rejected' ? 'muted' : 'fee') ?>">
+                                <span class="pill-tag <?= $en['status'] === 'approved' ? 'fee' : 'muted' ?>">
                                     <?= e(strtoupper($en['status'])) ?>
                                 </span>
                                 <small style="color:var(--muted);"><?= e($en['reference_code']) ?></small>
@@ -206,7 +256,7 @@ require __DIR__ . '/includes/header.php';
                                     <input type="hidden" name="csrf_token" value="<?= e($csrf) ?>">
                                     <input type="hidden" name="action" value="approve_enrollment">
                                     <input type="hidden" name="enrollment_id" value="<?= (int) $en['id'] ?>">
-                                    <button type="submit" class="btn btn-wa btn-sm" id="approveBtn<?= (int) $en['id'] ?>">✓ Approve</button>
+                                    <button type="submit" class="btn btn-dark btn-sm" id="approveBtn<?= (int) $en['id'] ?>">✓ Approve</button>
                                 </form>
                                 <form method="post" action="admin.php?tab=admissions">
                                     <input type="hidden" name="csrf_token" value="<?= e($csrf) ?>">
@@ -310,19 +360,35 @@ require __DIR__ . '/includes/header.php';
             </div>
 
             <div class="grid-2" style="align-items:start;">
-                <!-- Existing Modules & Lessons -->
+                <!-- Existing Modules & Lessons with Inline Video URL Editor & Delete -->
                 <div class="admin-list">
                     <?php foreach ($courseModules as $m): ?>
                         <div class="card">
                             <h3><?= e($m['title_bn']) ?></h3>
-                            <ul class="lesson-list" style="margin-top:0.65rem;">
+                            <div class="admin-lesson-stack">
                                 <?php foreach ($m['lessons'] as $idx => $l): ?>
-                                    <li>
-                                        <span><strong><?= bn_digits($idx + 1) ?>.</strong> <?= e($l['title_bn']) ?></span>
-                                        <span class="lesson-dur"><?= !empty($l['video_url']) ? '▶ ভিডিও যুক্ত' : 'ভিডিও নেই' ?></span>
-                                    </li>
+                                    <div class="admin-lesson-item">
+                                        <div class="admin-lesson-top">
+                                            <span><strong><?= bn_digits($idx + 1) ?>.</strong> <?= e($l['title_bn']) ?></span>
+                                            <form method="post" action="admin.php?tab=videos" onsubmit="return confirm('এই লেসনটি মুছে ফেলবেন?')">
+                                                <input type="hidden" name="csrf_token" value="<?= e($csrf) ?>">
+                                                <input type="hidden" name="action" value="delete_lesson">
+                                                <input type="hidden" name="course_id" value="<?= $selectedCourseId ?>">
+                                                <input type="hidden" name="lesson_id" value="<?= (int) $l['id'] ?>">
+                                                <button type="submit" class="btn-link-del">মুছুন</button>
+                                            </form>
+                                        </div>
+                                        <form method="post" action="admin.php?tab=videos" class="inline-vid-form">
+                                            <input type="hidden" name="csrf_token" value="<?= e($csrf) ?>">
+                                            <input type="hidden" name="action" value="update_lesson_video">
+                                            <input type="hidden" name="course_id" value="<?= $selectedCourseId ?>">
+                                            <input type="hidden" name="lesson_id" value="<?= (int) $l['id'] ?>">
+                                            <input type="url" name="video_url" value="<?= e($l['video_url'] ?? '') ?>" placeholder="Unlisted YouTube লিংক বসান...">
+                                            <button type="submit" class="btn btn-ghost btn-xs">সেভ</button>
+                                        </form>
+                                    </div>
                                 <?php endforeach; ?>
-                            </ul>
+                            </div>
                         </div>
                     <?php endforeach; ?>
                 </div>
@@ -404,13 +470,19 @@ require __DIR__ . '/includes/header.php';
                 <form method="post" action="admin.php?tab=courses" class="card" style="gap:0.75rem;">
                     <input type="hidden" name="csrf_token" value="<?= e($csrf) ?>">
                     <input type="hidden" name="action" value="change_password">
-                    <h3>🔐 অ্যাডমিন পাসওয়ার্ড পরিবর্তন করুন</h3>
-                    <p style="font-size:0.86rem;">লাইভে যাওয়ার পর ডিফল্ট <code>admin123</code> পাসওয়ার্ড পরিবর্তন করে নিজের নিরাপদ পাসওয়ার্ড সেট করুন।</p>
-                    <label class="fld" style="max-width:340px;">
-                        <span>নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</span>
-                        <input type="password" name="new_password" minlength="6" required placeholder="নতুন পাসওয়ার্ড লিখুন">
-                    </label>
-                    <button type="submit" class="btn btn-wa btn-sm" style="align-self:start;">পাসওয়ার্ড আপডেট করুন</button>
+                    <h3>অ্যাডমিন পাসওয়ার্ড পরিবর্তন করুন</h3>
+                    <p style="font-size:0.86rem;">নিরাপত্তার জন্য বর্তমান পাসওয়ার্ড যাচাই করে নতুন শক্তিশালী পাসওয়ার্ড সেট করুন।</p>
+                    <div class="grid-2" style="gap:0.85rem;max-width:620px;">
+                        <label class="fld">
+                            <span>বর্তমান পাসওয়ার্ড</span>
+                            <input type="password" name="current_password" required placeholder="বর্তমান পাসওয়ার্ড">
+                        </label>
+                        <label class="fld">
+                            <span>নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</span>
+                            <input type="password" name="new_password" minlength="6" required placeholder="নতুন পাসওয়ার্ড">
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-dark btn-sm" style="align-self:start;">পাসওয়ার্ড আপডেট করুন</button>
                 </form>
             </div>
         <?php endif; ?>

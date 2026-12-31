@@ -16,6 +16,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!fbedu_verify_csrf($_POST['csrf_token'] ?? null)) {
         $error = 'সিকিউরিটি টোকেন সঠিক নয়। আবার চেষ্টা করুন।';
+    } elseif (($wait = auth_rate_limited()) > 0) {
+        $error = "অনেকবার ভুল চেষ্টা হয়েছে। {$wait} সেকেন্ড পর আবার চেষ্টা করুন।";
     } elseif ($phone === '' || $pass === '') {
         $error = 'মোবাইল নম্বর এবং পাসওয়ার্ড দিন।';
     } else {
@@ -29,7 +31,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $activePage = 'portal';
-$pageTitle  = 'পোর্টাল লগইন';
+$pageTitle  = 'Login';
+$pageRobots = 'noindex, nofollow';
 $csrf       = fbedu_csrf_token();
 require __DIR__ . '/includes/header.php';
 ?>

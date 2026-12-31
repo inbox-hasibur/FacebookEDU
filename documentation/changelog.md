@@ -2,6 +2,17 @@
 
 All notable incremental changes across sprints are tracked in this file.
 
+## [Sprint 6 — 3D Soroban, Practice Pad, Security & SEO/GEO] — 2026-12-31
+### Added & Improved
+- **3D Three.js Soroban (`assets/js/soroban3d.js`, `abacus.php`, `includes/soroban.php`):** Interactive WebGL 3D walnut Soroban with procedural wood textures, lathe-turned beveled beads, soft shadows, direct 3D bead raycasting, drag-to-orbit camera, and seamless 2D/3D switching fully synced with Hand Abacus, animated demos, and quiz mode.
+- **Ruled Khata Handwriting Practice Pad (`index.php`, `assets/js/app.js`):** Zero-dependency HiDPI canvas notebook with Bangla/English trace guides (`অ`, `আ`, `ক`, `a`, `g`, `Good`), pen thickness control, Undo/Clear, and PNG download.
+- **Strict 2-Color Palette Discipline (`assets/css/style.css`):** Removed extra mint-green and orange accents across badges, pills, cards, and Hand Abacus in favor of clean neutral monochrome + single refined teal accent.
+- **Dashboard Upgrades (`portal.php`, `admin.php`):** Added Previous/Next lesson buttons, quick lab links, and student password change in Student Portal; added admissions search/status filters, approved revenue KPI, inline lesson YouTube URL editing & deletion, and current-password verification in Admin Dashboard.
+- **Security Hardening (`includes/db.php`, `includes/auth.php`, `login.php`, `.htaccess`, `includes/header.php`):** Added `safe_http_url()` protocol validation (blocking `javascript:` URLs), lesson-ownership authorization check on progress toggle, batch seat release on enrollment rejection, login brute-force cooldown, hardened HTTPS/HttpOnly session cookies with proper logout clearing, prepared statements on sort-order queries, ANSI SQL single quotes, and HTTP security headers.
+- **SEO & GEO (`includes/header.php`, `robots.txt`, `sitemap.xml`, `llms.txt`):** Added bilingual Bangla/Banglish/English meta tags, canonical URLs, Open Graph & Twitter Cards, `noindex` on private portals, JSON-LD structured data (`EducationalOrganization`, `Course`, `ItemList`, `FAQPage`, `WebApplication`), sitemap, robots, and AI search `llms.txt`.
+
+---
+
 ## [Sprint 5 — Visual Redesign & Bilingual Abacus Lab] — 2026-12-31
 ### Added & Changed
 - **Authentic Academy Photography:** Added optimized (~60–85 KB) editorial photos (`course-handwriting.jpg`, `course-drawing.jpg`, `course-academic.jpg`, `course-abacus.jpg`, `academy-educator.jpg`) across course cards, course detail banners, homepage showcase grid, and About page.

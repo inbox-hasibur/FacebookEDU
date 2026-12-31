@@ -1,5 +1,5 @@
 <?php
-/** Reusable Rounded Walnut Soroban Abacus Component with Local BN/EN Toggle */
+/** Reusable Rounded Walnut Soroban Abacus Component (2D + Optional Interactive 3D Three.js Mode) */
 $rods = [
     ['p' => 1000, 'bn' => 'হাজার', 'en' => '1000s', 'dot' => true],
     ['p' => 100,  'bn' => 'শতক',   'en' => '100s',  'dot' => false],
@@ -7,6 +7,7 @@ $rods = [
     ['p' => 1,    'bn' => 'একক',   'en' => '1s',    'dot' => true],
 ];
 $initLang = fbedu_lang();
+$show3d   = !empty($enableSoroban3d);
 ?>
 <div class="soroban" id="sorobanWidget" aria-label="Interactive Rounded Soroban Abacus">
     <div class="soro-top">
@@ -15,6 +16,12 @@ $initLang = fbedu_lang();
             <span class="soro-target" id="sorobanTargetBadge" hidden></span>
         </div>
         <div class="soro-controls">
+            <?php if ($show3d): ?>
+                <div class="ab-lang-pill" role="group" aria-label="2D or 3D view">
+                    <button type="button" class="ab-lang-opt active" data-soro-mode="3d">3D</button>
+                    <button type="button" class="ab-lang-opt" data-soro-mode="2d">2D</button>
+                </div>
+            <?php endif; ?>
             <div class="ab-lang-pill" role="group" aria-label="Abacus language">
                 <button type="button" class="ab-lang-opt<?= $initLang === 'bn' ? ' active' : '' ?>" data-ab-lang="bn">বাংলা</button>
                 <button type="button" class="ab-lang-opt<?= $initLang === 'en' ? ' active' : '' ?>" data-ab-lang="en">EN</button>
@@ -29,7 +36,18 @@ $initLang = fbedu_lang();
         <small id="sorobanRuleHint"><?= $initLang === 'bn' ? 'উপরে ৫ · নিচে ১' : 'Top 5 · Bottom 1' ?></small>
     </div>
 
-    <div class="soro-board">
+    <?php if ($show3d): ?>
+        <div class="soro3d-stage" id="soroban3dStage">
+            <div id="soroban3dHost" class="soro3d-host" aria-label="Interactive 3D Soroban Abacus">
+                <div class="soro3d-loading">Loading 3D Soroban...</div>
+            </div>
+            <div class="soro3d-hint" data-ab-bn="বিডসে ট্যাপ করে গুনুন · ড্র্যাগ করে 3D অ্যাঙ্গেল ঘোরান" data-ab-en="Tap any 3D bead to count · Drag to rotate view">
+                <?= $initLang === 'bn' ? 'বিডসে ট্যাপ করে গুনুন · ড্র্যাগ করে 3D অ্যাঙ্গেল ঘোরান' : 'Tap any 3D bead to count · Drag to rotate view' ?>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <div class="soro-board" id="soroban2dBoard"<?= $show3d ? ' hidden' : '' ?>>
         <?php foreach ($rods as $r): ?>
             <div class="rod" data-place="<?= $r['p'] ?>">
                 <div class="heaven">

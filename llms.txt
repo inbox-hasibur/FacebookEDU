@@ -1,0 +1,19 @@
+# FacebookEDU — Online Academy (Bangladesh)
+
+> FacebookEDU (https://facebookedu.page.gd) is a bilingual (Bangla & English) online learning academy for students aged 5–14 (Class 1–8) specializing in Bangla, English & Arabic handwriting improvement, kids drawing, Class 3–8 English & Math foundations, and Soroban & Hand-Abacus mental math.
+
+## Core Courses
+- [Handwriting Improvement Course](https://facebookedu.page.gd/course.php?slug=handwriting): 25-day structured live Zoom + daily WhatsApp notebook review course covering pen grip, Bangla matra, English print/cursive, Arabic strokes, and neat exam presentation. Fee: ৳1,500 one-time. Ages 5–14.
+- [Kids Drawing Course](https://facebookedu.page.gd/course.php?slug=drawing): 7-day guided pencil control, freehand shapes, village scenery, and shading camp. Fee: ৳600 one-time. Ages 5–12.
+- [English + Math Basic Course](https://facebookedu.page.gd/course.php?slug=english-math-basic): Monthly small-group online tutoring for Class 3–8 covering English grammar, reading comprehension, arithmetic, fractions, algebra basics, and geometry. Fee: ৳1,200/month.
+- [Abacus & Hand-Abacus Math](https://facebookedu.page.gd/course.php?slug=abacus-hand-math): 25-day rapid mental arithmetic course teaching Japanese Soroban bead abacus and 0–99 Finger Math (Hand Abacus). Fee: ৳1,000 one-time. Ages 6–13.
+
+## Free Interactive Learning Tools
+- [3D Soroban & Hand-Abacus Practice Lab](https://facebookedu.page.gd/abacus.php): Free interactive 3D Three.js Soroban, 2D Soroban, 0–99 animated Hand Abacus, step-by-step animated number building guides, kids quiz mode, and bilingual Bangla/English voice readout.
+- [Online Handwriting Practice Pad](https://facebookedu.page.gd/#practice-pad): Free ruled notebook canvas for tracing Bangla and English letters directly in the browser and saving practice sheets.
+
+## Key Topics & Common Searches Answered
+- How to improve kids handwriting in Bangla, English, and Arabic (হাতের লেখা সুন্দর করার উপায় ও ২৫ দিনের প্র্যাকটিস কোর্স)
+- Online handwriting practice for school students in Bangladesh (hater likha sundor practice)
+- Free interactive 3D Soroban and 0–99 Hand Abacus finger counting tool
+- Small-batch live Zoom classes with recorded video modules and daily WhatsApp khata feedback

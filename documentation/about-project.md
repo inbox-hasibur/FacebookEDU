@@ -60,10 +60,14 @@ FacebookEDU/
 │   ├── header.php                # Sticky top bar, Portal/Admin link & single CSS
 │   ├── footer.php                # Footer & 1-tap mobile bottom icon nav
 │   └── soroban.php               # Reusable 4-column walnut Soroban component
+├── robots.txt                    # Search engine crawl rules + sitemap link
+├── sitemap.xml                   # Canonical public URL index
+├── llms.txt                      # GEO summary for AI search engines
 ├── assets/
-│   ├── css/style.css             # Single minimal design system stylesheet
-│   ├── js/app.js                 # Single client script (i18n, slider, synced Soroban & Hand-Abacus)
-│   └── images/                   # Course & educator photos, khata before/after PNGs, upgraded favicon
+│   ├── css/style.css             # Strict 2-color minimal design system stylesheet
+│   ├── js/app.js                 # Client script (i18n, slider, Khata pad, Abacus sync)
+│   ├── js/soroban3d.js           # Three.js interactive 3D Soroban ES module (abacus.php)
+│   └── images/                   # Course & educator photos, khata before/after PNGs, favicon
 ├── index.php                     # Landing page (Hero, Slider, Photo Courses, Animated Soroban, Showcase)
 ├── courses.php                   # DB-powered filterable catalog with full-card links
 ├── course.php                    # Course details, cover photo, syllabus, batches & admission form

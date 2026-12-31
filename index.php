@@ -1,6 +1,28 @@
 <?php
-$activePage = 'home';
-$pageTitle  = 'হাতের লেখা, ড্রয়িং, একাডেমিক ও অ্যাবাকাস একাডেমি';
+$activePage   = 'home';
+$pageTitle    = 'হাতের লেখা সুন্দর করার কোর্স, ড্রয়িং ও 3D অ্যাবাকাস একাডেমি';
+$pageDesc     = 'বাংলা, English ও আরবি হাতের লেখা সুন্দর করার ২৫ দিনের অনলাইন কোর্স (hater likha sundor practice), Kids Drawing, Class 3–8 English-Math এবং ফ্রি 3D Soroban ও Hand-Abacus ল্যাব।';
+$pageKeywords = 'হাতের লেখা সুন্দর করার কোর্স, হাতের লেখা সুন্দর করার উপায়, হাতের লেখা প্র্যাকটিস, hater likha sundor practice, improve handwriting online bangladesh, bangla english arabic handwriting course, kids drawing course, soroban abacus online bangladesh';
+$pageSchema   = [
+    '@context' => 'https://schema.org',
+    '@graph' => [
+        [
+            '@type' => 'EducationalOrganization',
+            'name' => 'FacebookEDU Online Academy',
+            'url' => 'https://facebookedu.page.gd/',
+            'logo' => 'https://facebookedu.page.gd/assets/images/favicon.svg',
+            'description' => $pageDesc,
+            'areaServed' => 'BD',
+            'availableLanguage' => ['bn', 'en'],
+        ],
+        [
+            '@type' => 'WebSite',
+            'name' => 'FacebookEDU',
+            'url' => 'https://facebookedu.page.gd/',
+            'inLanguage' => ['bn', 'en'],
+        ],
+    ],
+];
 require __DIR__ . '/includes/db.php';
 require __DIR__ . '/includes/header.php';
 
@@ -107,7 +129,45 @@ $wa      = wa_url();
     </div>
 </section>
 
-<section class="sec sec-soft">
+<!-- Interactive Online Ruled Khata Handwriting Practice Pad (SEO: hater likha sundor practice) -->
+<section class="sec sec-soft" id="practice-pad">
+    <div class="wrap">
+        <div class="sec-head">
+            <span class="eyebrow-pill"><?= fbedu_lang() === 'bn' ? 'ফ্রি অনলাইন প্র্যাকটিস খাতা' : 'Free Online Practice Notebook' ?></span>
+            <h2><?= fbedu_lang() === 'bn' ? 'হাতের লেখা সুন্দর করার' : 'Interactive Handwriting' ?> <span class="tone-muted"><?= fbedu_lang() === 'bn' ? 'লাইভ প্র্যাকটিস প্যাড' : 'Practice Pad' ?></span></h2>
+            <p><?= fbedu_lang() === 'bn' ? 'আঙুল বা মাউস দিয়ে সরাসরি বাংলা ও ইংরেজি বর্ণের ওপর ট্রেস করে অনুশীলন করুন — শেষে ছবি সেভ করে WhatsApp-এ ফ্রি রিভিউ নিতে পারবেন।' : 'Trace Bangla and English letters directly on ruled notebook lines with finger or mouse, then download your practice sheet.' ?></p>
+        </div>
+
+        <div class="khata-pad-card">
+            <div class="khata-toolbar">
+                <div class="chips" style="margin-top:0;" role="group" aria-label="Trace templates">
+                    <button type="button" class="chip active" data-khata-guide="অ">অ</button>
+                    <button type="button" class="chip" data-khata-guide="আ">আ</button>
+                    <button type="button" class="chip" data-khata-guide="ক">ক</button>
+                    <button type="button" class="chip" data-khata-guide="a">a</button>
+                    <button type="button" class="chip" data-khata-guide="g">g</button>
+                    <button type="button" class="chip" data-khata-guide="Good">Good</button>
+                    <button type="button" class="chip" data-khata-guide=""><?= fbedu_lang() === 'bn' ? 'ফাঁকা খাতা' : 'Blank' ?></button>
+                </div>
+                <div class="khata-actions">
+                    <select id="khataPenSize" class="select-sm" aria-label="Pen thickness">
+                        <option value="3"><?= fbedu_lang() === 'bn' ? 'চিকন কলম' : 'Fine Pen' ?></option>
+                        <option value="5" selected><?= fbedu_lang() === 'bn' ? 'মাঝারি কলম' : 'Medium Pen' ?></option>
+                        <option value="8"><?= fbedu_lang() === 'bn' ? 'মোটা কলম' : 'Bold Pen' ?></option>
+                    </select>
+                    <button type="button" class="btn btn-ghost btn-sm" id="khataUndoBtn">Undo</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="khataClearBtn"><?= fbedu_lang() === 'bn' ? 'মুছুন' : 'Clear' ?></button>
+                    <button type="button" class="btn btn-dark btn-sm" id="khataSaveBtn"><?= fbedu_lang() === 'bn' ? 'PNG সেভ' : 'Save PNG' ?></button>
+                </div>
+            </div>
+            <div class="khata-canvas-wrap">
+                <canvas id="khataCanvas" class="khata-canvas" aria-label="Handwriting practice canvas"></canvas>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="sec">
     <div class="wrap">
         <div class="sec-head">
             <h2><span data-i18n="gal_t1"><?= e(t('gal_t1')) ?></span> <span class="tone-muted" data-i18n="gal_t2"><?= e(t('gal_t2')) ?></span></h2>

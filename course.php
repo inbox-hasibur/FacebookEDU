@@ -72,9 +72,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $enrolledRef = trim((string) ($_GET['enrolled'] ?? ''));
 $enrollment  = $enrolledRef !== '' ? db_enrollment_by_ref($enrolledRef) : null;
 
-$activePage = 'courses';
-$pageTitle  = field_loc($course, 'title');
-$pageDesc   = field_loc($course, 'summary');
+$activePage    = 'courses';
+$pageTitle     = field_loc($course, 'title');
+$pageDesc      = field_loc($course, 'summary');
+$pageCanonical = 'https://facebookedu.page.gd/course.php?slug=' . rawurlencode($course['slug']);
+$pageOgImage   = 'https://facebookedu.page.gd/' . course_image($course['category']);
+$pageSchema    = [
+    '@context' => 'https://schema.org',
+    '@type' => 'Course',
+    'name' => $course['title_en'],
+    'alternateName' => $course['title_bn'],
+    'description' => $course['description_en'],
+    'inLanguage' => ['bn', 'en'],
+    'provider' => [
+        '@type' => 'EducationalOrganization',
+        'name' => 'FacebookEDU Online Academy',
+        'sameAs' => 'https://facebookedu.page.gd/',
+    ],
+    'offers' => [
+        '@type' => 'Offer',
+        'price' => (string) $course['fee_bdt'],
+        'priceCurrency' => 'BDT',
+        'availability' => 'https://schema.org/InStock',
+        'url' => $pageCanonical,
+    ],
+];
 $csrfToken  = fbedu_csrf_token();
 
 require __DIR__ . '/includes/header.php';

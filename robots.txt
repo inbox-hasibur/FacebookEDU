@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /admin.php
+Disallow: /portal.php
+Disallow: /login.php
+Disallow: /logout.php
+Disallow: /config/
+Disallow: /database/
+Disallow: /includes/
+
+Sitemap: https://facebookedu.page.gd/sitemap.xml

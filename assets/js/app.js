@@ -207,6 +207,136 @@
     syncPay();
   }
 
+  // ---------- 3B. Interactive Ruled Khata Handwriting Practice Pad ----------
+  const khataCanvas = document.getElementById('khataCanvas');
+  if (khataCanvas) {
+    const ctx = khataCanvas.getContext('2d');
+    let guideText = 'অ';
+    let penWidth = 5;
+    let strokes = [];
+    let currentStroke = null;
+    let drawing = false;
+
+    const drawKhataBg = (w, h) => {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = '#e5e7eb';
+      ctx.lineWidth = 1;
+      const step = 44;
+      for (let y = 44; y < h; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = '#d1d5db';
+      ctx.beginPath();
+      ctx.moveTo(54, 0);
+      ctx.lineTo(54, h);
+      ctx.stroke();
+
+      if (guideText) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(17, 24, 39, 0.085)';
+        const fontSize = guideText.length > 2 ? Math.min(110, w * 0.16) : 148;
+        ctx.font = `700 ${fontSize}px "Hind Siliguri", "Plus Jakarta Sans", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(guideText, w / 2, h / 2 + 6);
+        ctx.restore();
+      }
+    };
+
+    const redrawKhata = () => {
+      const rect = khataCanvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(300, Math.round(rect.width));
+      const h = Math.max(240, Math.round(rect.height));
+      if (khataCanvas.width !== w * dpr || khataCanvas.height !== h * dpr) {
+        khataCanvas.width = w * dpr;
+        khataCanvas.height = h * dpr;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawKhataBg(w, h);
+
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#111827';
+      for (const s of strokes) {
+        if (s.pts.length < 2) continue;
+        ctx.lineWidth = s.w;
+        ctx.beginPath();
+        ctx.moveTo(s.pts[0].x, s.pts[0].y);
+        for (let i = 1; i < s.pts.length - 1; i++) {
+          const midX = (s.pts[i].x + s.pts[i + 1].x) / 2;
+          const midY = (s.pts[i].y + s.pts[i + 1].y) / 2;
+          ctx.quadraticCurveTo(s.pts[i].x, s.pts[i].y, midX, midY);
+        }
+        const last = s.pts[s.pts.length - 1];
+        ctx.lineTo(last.x, last.y);
+        ctx.stroke();
+      }
+    };
+
+    const getPt = (e) => {
+      const r = khataCanvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+
+    khataCanvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      khataCanvas.setPointerCapture?.(e.pointerId);
+      drawing = true;
+      const p = getPt(e);
+      currentStroke = { w: penWidth, pts: [p, { x: p.x + 0.2, y: p.y + 0.2 }] };
+      strokes.push(currentStroke);
+      redrawKhata();
+    });
+
+    khataCanvas.addEventListener('pointermove', (e) => {
+      if (!drawing || !currentStroke) return;
+      e.preventDefault();
+      currentStroke.pts.push(getPt(e));
+      redrawKhata();
+    });
+
+    const endDraw = () => { drawing = false; currentStroke = null; };
+    khataCanvas.addEventListener('pointerup', endDraw);
+    khataCanvas.addEventListener('pointercancel', endDraw);
+
+    document.querySelectorAll('[data-khata-guide]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-khata-guide]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        guideText = btn.dataset.khataGuide || '';
+        strokes = [];
+        redrawKhata();
+      });
+    });
+
+    document.getElementById('khataPenSize')?.addEventListener('change', (e) => {
+      penWidth = Math.max(2, Math.min(12, +e.target.value || 5));
+    });
+    document.getElementById('khataUndoBtn')?.addEventListener('click', () => {
+      strokes.pop();
+      redrawKhata();
+    });
+    document.getElementById('khataClearBtn')?.addEventListener('click', () => {
+      strokes = [];
+      redrawKhata();
+    });
+    document.getElementById('khataSaveBtn')?.addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.download = 'facebookedu-handwriting-practice.png';
+      a.href = khataCanvas.toDataURL('image/png');
+      a.click();
+    });
+
+    window.addEventListener('resize', redrawKhata);
+    redrawKhata();
+  }
+
   // 4. Abacus Lab 4-Mode View Switcher (Both / Soroban / Hand / Video) & Video Playlist
   document.querySelectorAll('[data-lab-view]').forEach((tabBtn) => {
     tabBtn.addEventListener('click', () => {
@@ -463,6 +593,8 @@
 
   let target = null, prev = 0, quizLevel = null, streak = 0, score = 0;
   let soroDemoTimer = null;
+  const soroChangeListeners = [];
+  const notifySoroChange = () => soroChangeListeners.forEach((fn) => { try { fn(); } catch (_) {} });
 
   const sum = () => rods.reduce((t, r, i) => t + (state[i].h * 5 + state[i].e) * (+r.dataset.place || 1), 0);
 
@@ -565,6 +697,7 @@
     if (!fromSync && isSynced() && syncHandFromValue && total <= 99) {
       syncHandFromValue(total);
     }
+    notifySoroChange();
 
     if (acted) {
       playClick(won);
@@ -714,6 +847,24 @@
       nextQuizQuestion();
     });
   });
+
+  // Expose clean bridge for optional Three.js 3D Soroban renderer
+  window.FBEDU_SOROBAN = {
+    getState: () => state.map((s) => ({ h: s.h, e: s.e })),
+    toggleTop: (i) => {
+      if (!state[i]) return;
+      warmAudio();
+      stopSoroDemo();
+      prev = sum(); state[i].h ^= 1; render(true, sum() - prev);
+    },
+    toggleBot: (i, bi) => {
+      if (!state[i]) return;
+      warmAudio();
+      stopSoroDemo();
+      prev = sum(); state[i].e = state[i].e === bi + 1 ? bi : bi + 1; render(true, sum() - prev);
+    },
+    onChange: (cb) => { if (typeof cb === 'function') soroChangeListeners.push(cb); },
+  };
 
   // Initialize synchronized state (27 on abacus.php when Hand Abacus is present, 0 on homepage)
   if (handStage && isSynced()) {

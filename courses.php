@@ -1,14 +1,27 @@
 <?php
-$activePage = 'courses';
-$pageTitle  = 'কোর্স ও ফি';
+$activePage   = 'courses';
+$pageTitle    = 'সব কোর্স ও ফি — Handwriting, Drawing, English-Math ও Abacus';
+$pageDesc     = 'বাংলাদেশের শিক্ষার্থীদের জন্য হাতের লেখা সুন্দর করার ২৫ দিনের কোর্স, ৭ দিনের Kids Drawing, Class 3–8 English-Math এবং Soroban Abacus কোর্সের সিলেবাস ও ফি।';
+$pageKeywords = 'হাতের লেখা কোর্স ফি, improve handwriting course bangladesh, kids drawing course online, class 3 8 math english batch, abacus course fee bangladesh';
 require __DIR__ . '/includes/db.php';
-require __DIR__ . '/includes/header.php';
 
 $cat  = $_GET['cat']  ?? '';
 $dur  = $_GET['dur']  ?? '';
 $sort = $_GET['sort'] ?? 'default';
 
 $courses = db_courses($cat ?: null, $dur ?: null, $sort);
+$pageSchema = [
+    '@context' => 'https://schema.org',
+    '@type' => 'ItemList',
+    'name' => 'FacebookEDU Online Courses',
+    'itemListElement' => array_map(fn($c, $i) => [
+        '@type' => 'ListItem',
+        'position' => $i + 1,
+        'url' => 'https://facebookedu.page.gd/course.php?slug=' . $c['slug'],
+        'name' => $c['title_en'],
+    ], $courses, array_keys($courses)),
+];
+require __DIR__ . '/includes/header.php';
 $cats = [
     ''            => 'flt_all',
     'handwriting' => 'flt_hw',

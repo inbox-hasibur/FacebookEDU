@@ -1,17 +1,10 @@
 <?php
 /**
- * Lean Session Authentication Helper (Student & Admin)
+ * Hardened Session Authentication Helper (Student & Admin)
+ * - Strict cookie params, brute-force cooldown, full logout cookie clearing
  */
 
 require_once __DIR__ . '/db.php';
-
-function fbedu_session_start(): void
-{
-    if (session_status() !== PHP_SESSION_ACTIVE) {
-        session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'path' => '/']);
-        session_start();
-    }
-}
 
 function auth_user(): ?array
 {
@@ -27,16 +20,33 @@ function auth_user(): ?array
     return $cached;
 }
 
+function auth_rate_limited(): int
+{
+    fbedu_session_start();
+    $until = (int) ($_SESSION['fbedu_lock_until'] ?? 0);
+    return $until > time() ? ($until - time()) : 0;
+}
+
 function auth_attempt(string $identifier, string $password): ?array
 {
+    fbedu_session_start();
+    if (auth_rate_limited() > 0) {
+        return null;
+    }
     $id = preg_replace('/\s+/', '', trim($identifier));
     $s = fbedu_db()->prepare('SELECT * FROM users WHERE phone = :p OR email = :e LIMIT 1');
     $s->execute([':p' => $id, ':e' => $id]);
     $u = $s->fetch();
     if (!$u || !password_verify($password, $u['password_hash'])) {
+        $fails = ((int) ($_SESSION['fbedu_login_fails'] ?? 0)) + 1;
+        $_SESSION['fbedu_login_fails'] = $fails;
+        if ($fails >= 5) {
+            $_SESSION['fbedu_lock_until'] = time() + 60;
+            $_SESSION['fbedu_login_fails'] = 0;
+        }
         return null;
     }
-    fbedu_session_start();
+    unset($_SESSION['fbedu_login_fails'], $_SESSION['fbedu_lock_until']);
     session_regenerate_id(true);
     $_SESSION['fbedu_uid'] = (int) $u['id'];
     $_SESSION['fbedu_role'] = $u['role'];
@@ -47,6 +57,17 @@ function auth_logout(): void
 {
     fbedu_session_start();
     $_SESSION = [];
+    if (ini_get('session.use_cookies')) {
+        $p = session_get_cookie_params();
+        setcookie(session_name(), '', [
+            'expires'  => time() - 42000,
+            'path'     => $p['path'] ?: '/',
+            'domain'   => $p['domain'] ?? '',
+            'secure'   => (bool) ($p['secure'] ?? false),
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+    }
     session_destroy();
 }
 

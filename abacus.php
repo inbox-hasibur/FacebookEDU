@@ -1,6 +1,19 @@
 <?php
 $activePage = 'abacus';
-$pageTitle  = 'Interactive Abacus & Hand-Abacus Lab';
+$pageTitle  = '3D Soroban & Hand-Abacus Online Lab — বাংলা ও English প্র্যাকটিস';
+$pageDesc   = 'ফ্রি ইন্টারেক্টিভ 3D Three.js Soroban অ্যাবাকাস ও ০–৯৯ Hand Abacus (আঙুলে গণনা) প্র্যাকটিস ল্যাব, অ্যানিমেটেড ডেমো ও বাচ্চাদের কুইজ।';
+$pageKeywords = 'abacus online practice bangladesh, 3d soroban abacus, hand abacus finger math, অ্যাবাকাস শেখার উপায়, বাচ্চাদের গণিত প্র্যাকটিস, mental math kids bangladesh';
+$enableSoroban3d = true;
+$pageSchema = [
+    '@context' => 'https://schema.org',
+    '@type' => 'WebApplication',
+    'name' => 'FacebookEDU 3D Soroban & Hand-Abacus Lab',
+    'applicationCategory' => 'EducationalApplication',
+    'operatingSystem' => 'All',
+    'inLanguage' => ['bn', 'en'],
+    'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'BDT'],
+    'description' => $pageDesc,
+];
 require __DIR__ . '/includes/db.php';
 require __DIR__ . '/includes/header.php';
 
@@ -254,4 +267,5 @@ foreach ($abModules as $m) {
     </div>
 </section>
 
+<script type="module" src="assets/js/soroban3d.js?v=4"></script>
 <?php require __DIR__ . '/includes/footer.php'; ?>

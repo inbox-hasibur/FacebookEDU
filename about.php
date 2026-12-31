@@ -1,6 +1,30 @@
 <?php
-$activePage = 'about';
-$pageTitle  = 'পরিচিতি';
+$activePage   = 'about';
+$pageTitle    = 'আমাদের পরিচিতি ও হাতের লেখা সুন্দর করার প্রশ্নোত্তর (FAQ)';
+$pageDesc     = 'FacebookEDU অনলাইন একাডেমি সম্পর্কে জানুন — বাচ্চার হাতের লেখা সুন্দর করার উপায়, ক্লাস টাইম, Zoom রেকর্ডিং ও WhatsApp খাতা মূল্যায়ন পদ্ধতি।';
+$pageKeywords = 'হাতের লেখা সুন্দর করার উপায়, বাচ্চার হাতের লেখা সুন্দর করার কৌশল, how to improve kids handwriting, online handwriting academy bangladesh';
+require_once __DIR__ . '/includes/i18n.php';
+$pageSchema   = [
+    '@context' => 'https://schema.org',
+    '@type' => 'FAQPage',
+    'mainEntity' => [
+        [
+            '@type' => 'Question',
+            'name' => t('f1_q'),
+            'acceptedAnswer' => ['@type' => 'Answer', 'text' => t('f1_a')],
+        ],
+        [
+            '@type' => 'Question',
+            'name' => t('f2_q'),
+            'acceptedAnswer' => ['@type' => 'Answer', 'text' => t('f2_a')],
+        ],
+        [
+            '@type' => 'Question',
+            'name' => t('f3_q'),
+            'acceptedAnswer' => ['@type' => 'Answer', 'text' => t('f3_a')],
+        ],
+    ],
+];
 require __DIR__ . '/includes/header.php';
 
 $photo = trim((string) fbedu_config('teacher_photo_url', '')) ?: 'assets/images/academy-educator.jpg';
