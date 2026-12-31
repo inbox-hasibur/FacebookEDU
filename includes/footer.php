@@ -67,6 +67,6 @@
     </nav>
 
     <script>window.FBEDU_I18N = <?= $dictJson ?>;</script>
-    <script src="assets/js/app.js?v=5" defer></script>
+    <script src="assets/js/app.js?v=6" defer></script>
 </body>
 </html>

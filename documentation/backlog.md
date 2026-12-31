@@ -57,3 +57,7 @@
 - [x] Remove Three.js 3D view and replace SVG hands with clean standard animated Finger-Rack Hand Abacus synced with rounded 2D Soroban
 - [x] Build DB-backed Blog & Video Posts hub (`blog.php`) with auto-migrating `posts` table, homepage preview strip, and Article/VideoObject JSON-LD
 - [x] Redesign Student Dashboard (`portal.php`) and Admin Console (`admin.php`) with sidebar workspace layout, Blog/Video CMS publisher, and Registered Students directory
+- [x] Update logo & favicon to custom Bangla `অ` + Fountain Pen Nib square emblem (`assets/images/logo.png`, `favicon.png`)
+- [x] Upgrade Smart Handwriting Practice Pad with Bangla/English/Arabic/Math/Mix/Free filters, pixel trace scoring, green completion highlight, points/streak, completed side shelf, and continuous auto-advancing queue
+- [x] Replace bar-style Hand Abacus with recognizable anatomical human Left & Right SVG hands (extended open fingers + curled folded fingers on palm)
+- [x] Expand auto-seeded Blog & Video library to 6 essential bilingual articles and free video guides across Handwriting, Drawing, and Abacus

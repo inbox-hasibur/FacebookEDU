@@ -442,59 +442,81 @@ function db_ensure_posts_table(): void
         );
     }
 
-    $cnt = (int) $pdo->query('SELECT COUNT(*) FROM posts')->fetchColumn();
-    if ($cnt === 0) {
-        $ins = $pdo->prepare(
-            'INSERT INTO posts (slug, post_type, category, title_bn, title_en, excerpt_bn, excerpt_en, body_bn, body_en, cover_image, video_url)
-             VALUES (:slug, :type, :cat, :tbn, :ten, :ebn, :een, :bbn, :ben, :img, :vid)'
-        );
-        $seeds = [
-            [
-                'slug' => 'hater-lekha-sundor-korar-5-upay',
-                'type' => 'article', 'cat' => 'handwriting',
-                'tbn'  => 'বাচ্চার হাতের লেখা সুন্দর করার ৫টি কার্যকর নিয়ম',
-                'ten'  => '5 Proven Rules to Improve Kids Handwriting Fast',
-                'ebn'  => 'সঠিক পেন-গ্রিপ, মাত্রা জ্ঞান এবং প্রতিদিন ১৫ মিনিটের রুল্ড খাতা অনুশীলনে কীভাবে ২৫ দিনে লেখা সুন্দর হয়।',
-                'een'  => 'How proper pen grip, matra proportions, and 15-minute daily ruled notebook drills transform handwriting in 25 days.',
-                'bbn'  => "১. সঠিক পেন বা পেন্সিল গ্রিপ: কলম খুব শক্ত করে চেপে ধরলে হাত দ্রুত ব্যথা হয় এবং লেখা বাঁকা হয়ে যায়। তর্জনী ও বুড়ো আঙুলের আলতো ব্যালেন্সে কলম ধরার অভ্যাস গড়ুন।\n\n২. বসার ভঙ্গি ও খাতার কোণ: সোজা হয়ে বসে খাতা হালকা বাঁকা (প্রায় ২০ ডিগ্রি) রাখলে হাতের কবজি সহজে মুভ করে।\n\n৩. মাত্রা ও অক্ষরের মাপ: বাংলা বর্ণে পূর্ণমাত্রা, অর্ধমাত্রা ও মাত্রাহীন বর্ণগুলো আলাদা করে চিনতে শেখান এবং প্রতিটি বর্ণের উচ্চতা সমান রাখার চেষ্টা করুন।\n\n৪. শব্দের মাঝে সমান স্পেস: দুটি শব্দের মাঝে অন্তত এক আঙুল বা একটি ছোট অক্ষরের সমান ফাঁকা রাখলে খাতা অনেক পরিচ্ছন্ন দেখায়।\n\n৫. প্রতিদিন ১৫ মিনিট নিয়মিত প্র্যাকটিস: একসাথে ২ ঘণ্টা না লিখে প্রতিদিন মনোযোগ দিয়ে মাত্র ১৫ মিনিট ধীরে ধীরে লিখলে ২৫ দিনেই চোখে পড়ার মতো পরিবর্তন আসে।",
-                'ben'  => "1. Relaxed Tripod Pen Grip: Gripping too tightly causes hand fatigue and uneven strokes. Practice a light tripod grip with index and thumb balance.\n\n2. Posture & Notebook Angle: Sit upright and tilt the notebook slightly (~20 degrees) so the wrist glides smoothly across lines.\n\n3. Consistent Letter Size & Matra: Keep baseline alignment steady and maintain clear Bangla matra rules and English ascender/descender heights.\n\n4. Even Word Spacing: Leaving one consistent finger-width gap between words makes exam scripts immediately neat and readable.\n\n5. Daily 15-Minute Focus Drills: Short, mindful daily sessions outperform marathon writing and produce visible results within 25 days.",
-                'img'  => 'assets/images/course-handwriting.jpg', 'vid' => null,
-            ],
-            [
-                'slug' => 'pen-grip-demo-video-class',
-                'type' => 'video', 'cat' => 'handwriting',
-                'tbn'  => 'ফ্রি ভিডিও ক্লাস: পেন্সিল ধরার সঠিক নিয়ম ও স্ট্রোক প্র্যাকটিস',
-                'ten'  => 'Free Video Lesson: Correct Pencil Grip & Warmup Strokes',
-                'ebn'  => 'ছোট শিক্ষার্থীদের হাতের জড়তা কাটিয়ে সুন্দর লেখার ভিত্তি তৈরির প্রথম ফ্রি ভিডিও গাইড।',
-                'een'  => 'Watch our introductory video lesson on building relaxed wrist control and clean foundational strokes.',
-                'bbn'  => "এই ভিডিও ক্লাসে দেখানো হয়েছে কীভাবে বাচ্চাদের পেন্সিল বা কলম ধরার ভুল অভ্যাস সংশোধন করে সমান্তরাল রেখা ও বৃত্ত অনুশীলন করতে হয়।\n\nভিডিওটি দেখার পর আমাদের হোমপেজের ফ্রি অনলাইন খাতা প্র্যাকটিস প্যাডে গিয়ে নিজে অনুশীলন করে দেখুন।",
-                'ben'  => "This guided video demonstrates how to correct common pencil-grip habits and warm up with parallel lines and smooth circles.\n\nAfter watching, try our free interactive ruled notebook practice pad on the homepage.",
-                'img'  => 'assets/images/academy-educator.jpg', 'vid' => 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
-            ],
-            [
-                'slug' => 'abacus-finger-math-benefits',
-                'type' => 'article', 'cat' => 'abacus',
-                'tbn'  => 'অ্যাবাকাস ও Hand-Abacus শিখলে বাচ্চার গণিতে মনোযোগ কেন বাড়ে?',
-                'ten'  => 'Why Soroban & Hand-Abacus Boost Kids Math Confidence',
-                'ebn'  => 'ছোট বয়সে Soroban বিডস ও আঙুলের গণনা শেখা কীভাবে শিশুর স্মৃতিশক্তি, ফোকাস ও দ্রুত হিসাবের দক্ষতা বাড়ায়।',
-                'een'  => 'Discover how visual bead arithmetic and finger-math strengthen working memory, concentration, and mental calculation speed.',
-                'bbn'  => "অনেক শিক্ষার্থী গণিতের যোগ-বিয়োগ করতে গিয়ে ভয় পায় বা বেশি সময় নেয়। Soroban অ্যাবাকাস এবং Hand-Abacus সংখ্যাগুলোকে ছবি হিসেবে কল্পনা করতে শেখায়।\n\nবাম হাতে দশক (১০–৯০) এবং ডান হাতে একক (১–৯) ব্যবহার করে শিশুরা খেলার ছলেই ০ থেকে ৯৯ পর্যন্ত দ্রুত হিসাব করতে পারে। নিয়মিত অনুশীলনে স্কুলের পরীক্ষায় সময় বাঁচে এবং আত্মবিশ্বাস বাড়ে।",
-                'ben'  => "Many young learners feel anxious during timed arithmetic. Soroban and Hand-Abacus turn abstract numbers into clear visual patterns.\n\nBy representing tens (10–90) on the left hand and ones (1–9) on the right hand, kids calculate 0–99 effortlessly while building lasting focus.",
-                'img'  => 'assets/images/course-abacus.jpg', 'vid' => null,
-            ],
-            [
-                'slug' => 'hand-abacus-0-to-99-video',
-                'type' => 'video', 'cat' => 'abacus',
-                'tbn'  => 'ফ্রি ভিডিও: হাতে আঙুলে ০ থেকে ৯৯ গণনা শিখুন',
-                'ten'  => 'Free Video: Learn 0 to 99 Counting on Your Fingers',
-                'ebn'  => 'ডান হাতে ১–৯ এবং বাম হাতে ১০–৯০ — মাত্র ১০ মিনিটে Hand-Abacus এর মূল নিয়ম বুঝে নিন।',
-                'een'  => 'Master the core rules of right-hand ones (1–9) and left-hand tens (10–90) in this quick visual video.',
-                'bbn'  => "এই ভিডিওতে সহজভাবে দেখানো হয়েছে কীভাবে দুই হাতের ১০টি আঙুল দিয়েই ৯৯ পর্যন্ত নির্ভুল যোগ-বিয়োগ করা যায়।\n\nপাশাপাশি আমাদের Abacus Lab পেজে গিয়ে সরাসরি বাংলা ও English ভয়েসসহ প্র্যাকটিস করুন।",
-                'ben'  => "Learn how just ten fingers can accurately count and add all the way up to 99.\n\nPractice live right after watching inside our interactive Abacus Lab.",
-                'img'  => 'assets/images/course-academic.jpg', 'vid' => 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
-            ],
-        ];
-        foreach ($seeds as $row) {
+    $existingSlugs = array_column($pdo->query('SELECT slug FROM posts')->fetchAll(), 'slug');
+    $ins = $pdo->prepare(
+        'INSERT INTO posts (slug, post_type, category, title_bn, title_en, excerpt_bn, excerpt_en, body_bn, body_en, cover_image, video_url)
+         VALUES (:slug, :type, :cat, :tbn, :ten, :ebn, :een, :bbn, :ben, :img, :vid)'
+    );
+    $seeds = [
+        [
+            'slug' => 'hater-lekha-sundor-korar-5-upay',
+            'type' => 'article', 'cat' => 'handwriting',
+            'tbn'  => 'বাচ্চার হাতের লেখা সুন্দর করার ৫টি কার্যকর নিয়ম',
+            'ten'  => '5 Proven Rules to Improve Kids Handwriting Fast',
+            'ebn'  => 'সঠিক পেন-গ্রিপ, মাত্রা জ্ঞান এবং প্রতিদিন ১৫ মিনিটের রুল্ড খাতা অনুশীলনে কীভাবে ২৫ দিনে লেখা সুন্দর হয়।',
+            'een'  => 'How proper pen grip, matra proportions, and 15-minute daily ruled notebook drills transform handwriting in 25 days.',
+            'bbn'  => "১. সঠিক পেন বা পেন্সিল গ্রিপ: কলম খুব শক্ত করে চেপে ধরলে হাত দ্রুত ব্যথা হয় এবং লেখা বাঁকা হয়ে যায়। তর্জনী ও বুড়ো আঙুলের আলতো ব্যালেন্সে কলম ধরার অভ্যাস গড়ুন।\n\n২. বসার ভঙ্গি ও খাতার কোণ: সোজা হয়ে বসে খাতা হালকা বাঁকা (প্রায় ২০ ডিগ্রি) রাখলে হাতের কবজি সহজে মুভ করে।\n\n৩. মাত্রা ও অক্ষরের মাপ: বাংলা বর্ণে পূর্ণমাত্রা, অর্ধমাত্রা ও মাত্রাহীন বর্ণগুলো আলাদা করে চিনতে শেখান এবং প্রতিটি বর্ণের উচ্চতা সমান রাখার চেষ্টা করুন।\n\n৪. শব্দের মাঝে সমান স্পেস: দুটি শব্দের মাঝে অন্তত এক আঙুল বা একটি ছোট অক্ষরের সমান ফাঁকা রাখলে খাতা অনেক পরিচ্ছন্ন দেখায়।\n\n৫. প্রতিদিন ১৫ মিনিট নিয়মিত প্র্যাকটিস: একসাথে ২ ঘণ্টা না লিখে প্রতিদিন মনোযোগ দিয়ে মাত্র ১৫ মিনিট ধীরে ধীরে লিখলে ২৫ দিনেই চোখে পড়ার মতো পরিবর্তন আসে।",
+            'ben'  => "1. Relaxed Tripod Pen Grip: Gripping too tightly causes hand fatigue and uneven strokes. Practice a light tripod grip with index and thumb balance.\n\n2. Posture & Notebook Angle: Sit upright and tilt the notebook slightly (~20 degrees) so the wrist glides smoothly across lines.\n\n3. Consistent Letter Size & Matra: Keep baseline alignment steady and maintain clear Bangla matra rules and English ascender/descender heights.\n\n4. Even Word Spacing: Leaving one consistent finger-width gap between words makes exam scripts immediately neat and readable.\n\n5. Daily 15-Minute Focus Drills: Short, mindful daily sessions outperform marathon writing and produce visible results within 25 days.",
+            'img'  => 'assets/images/course-handwriting.jpg', 'vid' => null,
+        ],
+        [
+            'slug' => 'bangla-english-arabic-common-mistakes',
+            'type' => 'article', 'cat' => 'handwriting',
+            'tbn'  => 'বাংলা, ইংরেজি ও আরবি হাতের লেখায় সাধারণ ৫টি ভুল ও সমাধান',
+            'ten'  => '5 Common Mistakes in Bangla, English & Arabic Handwriting',
+            'ebn'  => 'পরীক্ষার খাতায় লেখা অগোছালো দেখানোর আসল কারণ কী এবং মাত্র ১ সপ্তাহে কীভাবে লাইন সোজা রাখা যায়।',
+            'een'  => 'Why exam pages look messy and simple alignment techniques to fix Bangla matra, English baselines, and Arabic curves.',
+            'bbn'  => "১. বাংলায় মাত্রার ভুল: অনেক শিক্ষার্থী 'খ', 'গ', 'ণ', 'প', 'শ'-এর মতো অর্ধমাত্রার বর্ণেও পুরো মাত্রা দিয়ে ফেলে। এতে লেখার সৌন্দর্য নষ্ট হয়।\n\n২. ইংরেজি অক্ষরের উচ্চতা না মানা: b, d, h, l উপরে উঠবে এবং g, j, p, q, y নিচে নামবে — এই ৩-লাইনের অনুপাত মানলেই ইংরেজি লেখা প্রিন্টের মতো সুন্দর দেখায়।\n\n৩. আরবি বর্ণের গোলাকার প্রবাহ: আরবি ডান থেকে বামে লেখার সময় বক্ররেখা ও নুকতার অবস্থান ঠিক রাখা জরুরি।\n\n৪. তাড়াহুড়ো করে লেখা: প্রথম ১০ দিন গতি না বাড়িয়ে সঠিক আকৃতিতে লেখার অভ্যাস করলে পরে দ্রুত লিখলেও লেখা সুন্দর থাকে।\n\n৫. মার্জিন ও প্যারাগ্রাফের ফাঁকা জায়গা: পরীক্ষার খাতায় পরিষ্কার মার্জিন ও প্যারার মাঝে সমান স্পেস রাখলে শিক্ষকের দৃষ্টি আকর্ষণ করে।",
+            'ben'  => "1. Bangla Matra Errors: Putting full matra on half-matra letters like খ, গ, প, শ breaks visual balance.\n\n2. English Height Ratios: Respecting ascenders (b, d, h, l) and descenders (g, p, y) makes English script look immediately crisp.\n\n3. Arabic Right-to-Left Flow: Keeping smooth curves and balanced dots improves legibility fast.\n\n4. Rushing Too Early: Build clean letter shapes slowly for 10 days before increasing writing speed.\n\n5. Exam Script Margins: Clean left/top margins and even paragraph gaps dramatically improve exam presentation.",
+            'img'  => 'assets/images/academy-educator.jpg', 'vid' => null,
+        ],
+        [
+            'slug' => 'drawing-helps-kids-handwriting',
+            'type' => 'article', 'cat' => 'drawing',
+            'tbn'  => 'ড্রয়িং অনুশীলন কীভাবে বাচ্চার পেন্সিল কন্ট্রোল ও হাতের লেখা সুন্দর করে?',
+            'ten'  => 'How Kids Drawing Builds Pencil Control for Neat Handwriting',
+            'ebn'  => 'ছোট বাচ্চাদের হাতের আঙুলের জড়তা কাটাতে ৭ দিনের ফ্রি-হ্যান্ড ড্রয়িং কেন সবচেয়ে আনন্দময় মাধ্যম।',
+            'een'  => 'Why 7 days of guided freehand shapes, curves, and shading strengthen fine motor skills and neat writing.',
+            'bbn'  => "ছোট বাচ্চাদের সরাসরি বারবার অক্ষর লিখতে বললে অনেকেই বিরক্ত হয়ে যায়। কিন্তু সহজ রেখা, বৃত্ত, ঘরবাড়ি, গাছ ও প্রকৃতির ছবি আঁকতে দিলে তারা আনন্দের সাথে পেন্সিল ধরে।\n\nড্রয়িং করার সময় আঙুলের সূক্ষ্ম পেশি (Fine Motor Skills) শক্তিশালী হয় এবং পেন্সিলের চাপ নিয়ন্ত্রণে আসে। ফলে মাত্র ৭ দিনের ড্রয়িং ক্যাম্পের পর বাচ্চাদের হাতের লেখাও অনেক দ্রুত সুন্দর হতে শুরু করে।",
+            'ben'  => "Repeating alphabet drills alone can bore young children. Guided drawing of shapes, houses, trees, and gentle shading builds joyful pencil control.\n\nAs fine motor strength and wrist control improve during drawing practice, handwriting neatness improves naturally alongside it.",
+            'img'  => 'assets/images/course-drawing.jpg', 'vid' => null,
+        ],
+        [
+            'slug' => 'pen-grip-demo-video-class',
+            'type' => 'video', 'cat' => 'handwriting',
+            'tbn'  => 'ফ্রি ভিডিও ক্লাস: পেন্সিল ধরার সঠিক নিয়ম ও স্ট্রোক প্র্যাকটিস',
+            'ten'  => 'Free Video Lesson: Correct Pencil Grip & Warmup Strokes',
+            'ebn'  => 'ছোট শিক্ষার্থীদের হাতের জড়তা কাটিয়ে সুন্দর লেখার ভিত্তি তৈরির প্রথম ফ্রি ভিডিও গাইড।',
+            'een'  => 'Watch our introductory video lesson on building relaxed wrist control and clean foundational strokes.',
+            'bbn'  => "এই ভিডিও ক্লাসে দেখানো হয়েছে কীভাবে বাচ্চাদের পেন্সিল বা কলম ধরার ভুল অভ্যাস সংশোধন করে সমান্তরাল রেখা ও বৃত্ত অনুশীলন করতে হয়।\n\nভিডিওটি দেখার পর আমাদের হোমপেজের ফ্রি অনলাইন খাতা প্র্যাকটিস প্যাডে গিয়ে বাংলা, ইংরেজি ও আরবি বর্ণ ট্রেস করে প্র্যাকটিস করুন।",
+            'ben'  => "This guided video demonstrates how to correct common pencil-grip habits and warm up with parallel lines and smooth circles.\n\nAfter watching, practice tracing Bangla, English, and Arabic letters on our interactive ruled notebook pad.",
+            'img'  => 'assets/images/course-handwriting.jpg', 'vid' => 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+        ],
+        [
+            'slug' => 'abacus-finger-math-benefits',
+            'type' => 'article', 'cat' => 'abacus',
+            'tbn'  => 'অ্যাবাকাস ও Hand-Abacus শিখলে বাচ্চার গণিতে মনোযোগ কেন বাড়ে?',
+            'ten'  => 'Why Soroban & Hand-Abacus Boost Kids Math Confidence',
+            'ebn'  => 'ছোট বয়সে Soroban বিডস ও আঙুলের গণনা শেখা কীভাবে শিশুর স্মৃতিশক্তি, ফোকাস ও দ্রুত হিসাবের দক্ষতা বাড়ায়।',
+            'een'  => 'Discover how visual bead arithmetic and finger-math strengthen working memory, concentration, and mental calculation speed.',
+            'bbn'  => "অনেক শিক্ষার্থী গণিতের যোগ-বিয়োগ করতে গিয়ে ভয় পায় বা বেশি সময় নেয়। Soroban অ্যাবাকাস এবং Hand-Abacus সংখ্যাগুলোকে ছবি হিসেবে কল্পনা করতে শেখায়।\n\nবাম হাতে দশক (১০–৯০) এবং ডান হাতে একক (১–৯) ব্যবহার করে শিশুরা খেলার ছলেই ০ থেকে ৯৯ পর্যন্ত দ্রুত হিসাব করতে পারে। নিয়মিত অনুশীলনে স্কুলের পরীক্ষায় সময় বাঁচে এবং আত্মবিশ্বাস বাড়ে।",
+            'ben'  => "Many young learners feel anxious during timed arithmetic. Soroban and Hand-Abacus turn abstract numbers into clear visual patterns.\n\nBy representing tens (10–90) on the left hand and ones (1–9) on the right hand, kids calculate 0–99 effortlessly while building lasting focus.",
+            'img'  => 'assets/images/course-abacus.jpg', 'vid' => null,
+        ],
+        [
+            'slug' => 'hand-abacus-0-to-99-video',
+            'type' => 'video', 'cat' => 'abacus',
+            'tbn'  => 'ফ্রি ভিডিও: হাতে আঙুলে ০ থেকে ৯৯ গণনা ও Soroban পরিচিতি',
+            'ten'  => 'Free Video: Learn 0 to 99 Counting on Your Fingers & Soroban',
+            'ebn'  => 'ডান হাতে ১–৯ এবং বাম হাতে ১০–৯০ — মাত্র ১০ মিনিটে Hand-Abacus ও Soroban বিডসের মূল নিয়ম বুঝে নিন।',
+            'een'  => 'Master the core rules of right-hand ones (1–9), left-hand tens (10–90), and Soroban beads in this quick visual video.',
+            'bbn'  => "এই ভিডিওতে সহজভাবে দেখানো হয়েছে কীভাবে দুই হাতের ১০টি আঙুল দিয়েই ৯৯ পর্যন্ত নির্ভুল যোগ-বিয়োগ করা যায়।\n\nপাশাপাশি আমাদের Abacus Lab পেজে গিয়ে সরাসরি বাংলা ও English ভয়েসসহ প্র্যাকটিস করুন।",
+            'ben'  => "Learn how just ten fingers can accurately count and add all the way up to 99.\n\nPractice live right after watching inside our interactive Abacus Lab.",
+            'img'  => 'assets/images/course-academic.jpg', 'vid' => 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+        ],
+    ];
+    foreach ($seeds as $row) {
+        if (!in_array($row['slug'], $existingSlugs, true)) {
             $ins->execute([
                 ':slug' => $row['slug'], ':type' => $row['type'], ':cat' => $row['cat'],
                 ':tbn'  => $row['tbn'], ':ten' => $row['ten'], ':ebn' => $row['ebn'],

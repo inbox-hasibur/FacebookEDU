@@ -44,7 +44,8 @@ $wa      = wa_url();
             <p data-i18n="hero_sub"><?= e(t('hero_sub')) ?></p>
 
             <div class="actions center">
-                <a href="courses.php" class="btn btn-dark" data-i18n="hero_b1"><?= e(t('hero_b1')) ?></a>
+                <a href="courses.php" class="btn btn-brand" data-i18n="hero_b1"><?= e(t('hero_b1')) ?></a>
+                <a href="#practice-pad" class="btn btn-dark"><?= fbedu_lang() === 'bn' ? 'খাতা প্র্যাকটিস' : 'Practice Pad' ?></a>
                 <a href="#abacus-lab" class="btn btn-ghost" data-i18n="hero_b2"><?= e(t('hero_b2')) ?></a>
             </div>
 
@@ -130,39 +131,74 @@ $wa      = wa_url();
     </div>
 </section>
 
-<!-- Interactive Online Ruled Khata Handwriting Practice Pad (SEO: hater likha sundor practice) -->
+<!-- Gamified Interactive Online Ruled Khata Handwriting Practice Pad -->
 <section class="sec sec-soft" id="practice-pad">
     <div class="wrap">
-        <div class="sec-head">
-            <span class="eyebrow-pill"><?= fbedu_lang() === 'bn' ? 'ফ্রি অনলাইন প্র্যাকটিস খাতা' : 'Free Online Practice Notebook' ?></span>
-            <h2><?= fbedu_lang() === 'bn' ? 'হাতের লেখা সুন্দর করার' : 'Interactive Handwriting' ?> <span class="tone-muted"><?= fbedu_lang() === 'bn' ? 'লাইভ প্র্যাকটিস প্যাড' : 'Practice Pad' ?></span></h2>
-            <p><?= fbedu_lang() === 'bn' ? 'আঙুল বা মাউস দিয়ে সরাসরি বাংলা ও ইংরেজি বর্ণের ওপর ট্রেস করে অনুশীলন করুন — শেষে ছবি সেভ করে WhatsApp-এ ফ্রি রিভিউ নিতে পারবেন।' : 'Trace Bangla and English letters directly on ruled notebook lines with finger or mouse, then download your practice sheet.' ?></p>
+        <div class="lab-header-row" style="margin-bottom:1.5rem;">
+            <div class="sec-head" style="margin-bottom:0;">
+                <span class="eyebrow-pill"><?= fbedu_lang() === 'bn' ? 'ফ্রি স্মার্ট প্র্যাকটিস খাতা' : 'Free Smart Practice Notebook' ?></span>
+                <h2><?= fbedu_lang() === 'bn' ? 'হাতের লেখা সুন্দর করার' : 'Smart Handwriting' ?> <span class="tone-muted"><?= fbedu_lang() === 'bn' ? 'লাইভ প্র্যাকটিস প্যাড' : 'Practice Pad' ?></span></h2>
+                <p><?= fbedu_lang() === 'bn' ? 'বাংলা, English, আরবি বা গণিত বেছে নিন — সঠিকভাবে ট্রেস করলেই লেখা সবুজ হয়ে পয়েন্ট যোগ হবে, পাশে সেভ হবে এবং পরের বর্ণ চলে আসবে!' : 'Choose Bangla, English, Arabic, or Math — trace accurately to turn green, earn points, save to the side shelf, and unlock the next letter!' ?></p>
+            </div>
+            <div class="khata-scoreboard">
+                <div class="k-stat"><span>⭐ <?= fbedu_lang() === 'bn' ? 'পয়েন্ট' : 'Points' ?></span><strong id="khataPoints">০</strong></div>
+                <div class="k-stat"><span>✓ <?= fbedu_lang() === 'bn' ? 'সম্পন্ন' : 'Done' ?></span><strong id="khataDoneCount">০</strong></div>
+                <div class="k-stat"><span>🔥 <?= fbedu_lang() === 'bn' ? 'স্ট্রিক' : 'Streak' ?></span><strong id="khataStreak">০</strong></div>
+            </div>
         </div>
 
-        <div class="khata-pad-card">
+        <div class="khata-pad-card" id="khataPadCard">
+            <!-- Category Filter Row -->
             <div class="khata-toolbar">
-                <div class="chips" style="margin-top:0;" role="group" aria-label="Trace templates">
-                    <button type="button" class="chip active" data-khata-guide="অ">অ</button>
-                    <button type="button" class="chip" data-khata-guide="আ">আ</button>
-                    <button type="button" class="chip" data-khata-guide="ক">ক</button>
-                    <button type="button" class="chip" data-khata-guide="a">a</button>
-                    <button type="button" class="chip" data-khata-guide="g">g</button>
-                    <button type="button" class="chip" data-khata-guide="Good">Good</button>
-                    <button type="button" class="chip" data-khata-guide=""><?= fbedu_lang() === 'bn' ? 'ফাঁকা খাতা' : 'Blank' ?></button>
+                <div class="chips" style="margin-top:0;" role="tablist" aria-label="Handwriting language category">
+                    <button type="button" class="chip active" data-khata-cat="mix"><?= fbedu_lang() === 'bn' ? 'সব (Mix)' : 'All (Mix)' ?></button>
+                    <button type="button" class="chip" data-khata-cat="bn"><?= fbedu_lang() === 'bn' ? 'বাংলা' : 'Bangla' ?></button>
+                    <button type="button" class="chip" data-khata-cat="en">English</button>
+                    <button type="button" class="chip" data-khata-cat="ar"><?= fbedu_lang() === 'bn' ? 'আরবি' : 'Arabic' ?></button>
+                    <button type="button" class="chip" data-khata-cat="math"><?= fbedu_lang() === 'bn' ? 'সংখ্যা (Math)' : 'Numbers' ?></button>
+                    <button type="button" class="chip" data-khata-cat="free"><?= fbedu_lang() === 'bn' ? 'ফাঁকা খাতা' : 'Free Pad' ?></button>
                 </div>
+
                 <div class="khata-actions">
                     <select id="khataPenSize" class="select-sm" aria-label="Pen thickness">
-                        <option value="3"><?= fbedu_lang() === 'bn' ? 'চিকন কলম' : 'Fine Pen' ?></option>
-                        <option value="5" selected><?= fbedu_lang() === 'bn' ? 'মাঝারি কলম' : 'Medium Pen' ?></option>
-                        <option value="8"><?= fbedu_lang() === 'bn' ? 'মোটা কলম' : 'Bold Pen' ?></option>
+                        <option value="5"><?= fbedu_lang() === 'bn' ? 'চিকন কলম' : 'Fine Pen' ?></option>
+                        <option value="8" selected><?= fbedu_lang() === 'bn' ? 'মাঝারি কলম' : 'Medium Pen' ?></option>
+                        <option value="12"><?= fbedu_lang() === 'bn' ? 'মোটা কলম' : 'Bold Pen' ?></option>
                     </select>
                     <button type="button" class="btn btn-ghost btn-sm" id="khataUndoBtn">Undo</button>
                     <button type="button" class="btn btn-ghost btn-sm" id="khataClearBtn"><?= fbedu_lang() === 'bn' ? 'মুছুন' : 'Clear' ?></button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="khataNextBtn"><?= fbedu_lang() === 'bn' ? 'পরের বর্ণ' : 'Next' ?></button>
                     <button type="button" class="btn btn-dark btn-sm" id="khataSaveBtn"><?= fbedu_lang() === 'bn' ? 'PNG সেভ' : 'Save PNG' ?></button>
                 </div>
             </div>
-            <div class="khata-canvas-wrap">
-                <canvas id="khataCanvas" class="khata-canvas" aria-label="Handwriting practice canvas"></canvas>
+
+            <!-- Live Upcoming Letter Queue Strip (auto-advances one by one) -->
+            <div class="khata-queue-wrap" id="khataQueueWrap">
+                <div class="khata-queue" id="khataQueueBar" aria-label="Practice letter sequence"></div>
+            </div>
+
+            <!-- Main Workspace: Canvas + Completed Side Shelf -->
+            <div class="khata-workspace">
+                <div>
+                    <div class="khata-match-row" id="khataMatchRow">
+                        <span id="khataMatchStatus"><?= fbedu_lang() === 'bn' ? 'ধূসর বর্ণের ওপর সুন্দর করে ট্রেস করুন' : 'Trace neatly over the guide letter' ?></span>
+                        <div class="khata-match-track"><div class="khata-match-fill" id="khataMatchFill"></div></div>
+                    </div>
+                    <div class="khata-canvas-wrap" id="khataCanvasWrap">
+                        <canvas id="khataCanvas" class="khata-canvas" aria-label="Handwriting practice canvas"></canvas>
+                        <div class="khata-toast" id="khataToast" hidden>✓ চমৎকার! +15 পয়েন্ট</div>
+                    </div>
+                </div>
+
+                <aside class="khata-shelf" aria-label="Completed letters">
+                    <div class="khata-shelf-head">
+                        <strong><?= fbedu_lang() === 'bn' ? 'সম্পন্ন লেখা' : 'Completed' ?></strong>
+                        <span id="khataShelfSub"><?= fbedu_lang() === 'bn' ? 'সবুজ হলে এখানে জমবে' : 'Saved here in green' ?></span>
+                    </div>
+                    <div class="khata-shelf-list" id="khataCompletedList">
+                        <div class="khata-shelf-empty" id="khataShelfEmpty"><?= fbedu_lang() === 'bn' ? 'বর্ণের ওপর ট্রেস শুরু করুন — মিললেই সবুজ হয়ে এখানে চলে আসবে!' : 'Trace the guide letter — once matched, it turns green and lands here!' ?></div>
+                    </div>
+                </aside>
             </div>
         </div>
     </div>

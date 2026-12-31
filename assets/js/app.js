@@ -207,15 +207,96 @@
     syncPay();
   }
 
-  // ---------- 3B. Interactive Ruled Khata Handwriting Practice Pad ----------
+  // ---------- 3B. Gamified Smart Handwriting Practice Pad (Bangla, English, Arabic, Math & Free) ----------
   const khataCanvas = document.getElementById('khataCanvas');
   if (khataCanvas) {
     const ctx = khataCanvas.getContext('2d');
-    let guideText = 'অ';
-    let penWidth = 5;
+    const wrapEl = document.getElementById('khataCanvasWrap');
+    const queueBar = document.getElementById('khataQueueBar');
+    const queueWrap = document.getElementById('khataQueueWrap');
+    const matchRow = document.getElementById('khataMatchRow');
+    const matchStatus = document.getElementById('khataMatchStatus');
+    const matchFill = document.getElementById('khataMatchFill');
+    const toastEl = document.getElementById('khataToast');
+    const ptsEl = document.getElementById('khataPoints');
+    const doneEl = document.getElementById('khataDoneCount');
+    const streakEl = document.getElementById('khataStreak');
+    const shelfList = document.getElementById('khataCompletedList');
+    const shelfEmpty = document.getElementById('khataShelfEmpty');
+
+    const DECKS = {
+      mix:  ['অ', 'A', '১', 'আ', 'b', 'ا', '২', 'ক', 'g', 'ب', '৩', 'খ', 'Good', 'ت', '৫', 'ম', '8'],
+      bn:   ['অ', 'আ', 'ই', 'ঈ', 'উ', 'এ', 'ক', 'খ', 'গ', 'ঘ', 'চ', 'জ', 'ত', 'ন', 'প', 'ব', 'ম', 'স'],
+      en:   ['A', 'B', 'C', 'D', 'E', 'a', 'b', 'd', 'e', 'g', 'm', 's', 'Good'],
+      ar:   ['ا', 'ب', 'ت', 'ث', 'ج', 'ح', 'د', 'ر', 'س', 'ش', 'ع', 'م'],
+      math: ['১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯', '1', '2', '3', '4', '5', '8'],
+      free: [''],
+    };
+
+    let cat = 'mix';
+    let deckIdx = 0;
+    let penWidth = 8;
     let strokes = [];
     let currentStroke = null;
     let drawing = false;
+    let celebrating = false;
+    let points = 0, doneCount = 0, streak = 0;
+    const completedSet = new Set();
+
+    const currentGuide = () => (DECKS[cat] && DECKS[cat][deckIdx]) ? DECKS[cat][deckIdx] : '';
+    const isBnUi = () => document.documentElement.lang !== 'en';
+    const kFmt = (n) => (isBnUi() ? toBn(n) : String(n));
+
+    const updateScoreUI = () => {
+      if (ptsEl) ptsEl.textContent = kFmt(points);
+      if (doneEl) doneEl.textContent = kFmt(doneCount);
+      if (streakEl) streakEl.textContent = kFmt(streak);
+    };
+
+    const renderQueue = () => {
+      if (!queueBar) return;
+      if (cat === 'free') {
+        if (queueWrap) queueWrap.hidden = true;
+        if (matchRow) matchRow.hidden = true;
+        return;
+      }
+      if (queueWrap) queueWrap.hidden = false;
+      if (matchRow) matchRow.hidden = false;
+      const list = DECKS[cat] || [];
+      queueBar.innerHTML = '';
+      list.forEach((ch, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        const isDone = completedSet.has(`${cat}:${idx}`);
+        b.className = 'kq-item' + (idx === deckIdx ? ' current' : '') + (isDone ? ' done' : '');
+        b.textContent = isDone ? `✓ ${ch}` : ch;
+        b.addEventListener('click', () => {
+          deckIdx = idx;
+          resetForLetter();
+        });
+        queueBar.appendChild(b);
+      });
+      const curBtn = queueBar.querySelector('.kq-item.current');
+      curBtn?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    };
+
+    const drawGuideText = (c, text, w, h, color, strokeW = 0) => {
+      if (!text) return;
+      c.save();
+      const fontSize = text.length > 2 ? Math.min(114, w * 0.19) : 162;
+      c.font = `700 ${fontSize}px "Hind Siliguri", "Plus Jakarta Sans", sans-serif`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      if (strokeW > 0) {
+        c.lineWidth = strokeW;
+        c.lineJoin = 'round';
+        c.strokeStyle = color;
+        c.strokeText(text, w / 2, h / 2 + 8);
+      }
+      c.fillStyle = color;
+      c.fillText(text, w / 2, h / 2 + 8);
+      c.restore();
+    };
 
     const drawKhataBg = (w, h) => {
       ctx.fillStyle = '#ffffff';
@@ -223,28 +304,33 @@
 
       ctx.strokeStyle = '#e5e7eb';
       ctx.lineWidth = 1;
-      const step = 44;
-      for (let y = 44; y < h; y += step) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(w, y);
-        ctx.stroke();
+      for (let y = 44; y < h; y += 44) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
       }
       ctx.strokeStyle = '#d1d5db';
-      ctx.beginPath();
-      ctx.moveTo(54, 0);
-      ctx.lineTo(54, h);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(54, 0); ctx.lineTo(54, h); ctx.stroke();
 
-      if (guideText) {
-        ctx.save();
-        ctx.fillStyle = 'rgba(17, 24, 39, 0.085)';
-        const fontSize = guideText.length > 2 ? Math.min(110, w * 0.16) : 148;
-        ctx.font = `700 ${fontSize}px "Hind Siliguri", "Plus Jakarta Sans", sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(guideText, w / 2, h / 2 + 6);
-        ctx.restore();
+      const g = currentGuide();
+      if (g) drawGuideText(ctx, g, w, h, celebrating ? 'rgba(22, 163, 74, 0.16)' : 'rgba(17, 24, 39, 0.09)');
+    };
+
+    const renderStrokes = (targetCtx, strokeColor, scale = 1) => {
+      targetCtx.lineCap = 'round';
+      targetCtx.lineJoin = 'round';
+      targetCtx.strokeStyle = strokeColor;
+      for (const s of strokes) {
+        if (s.pts.length < 2) continue;
+        targetCtx.lineWidth = s.w * scale;
+        targetCtx.beginPath();
+        targetCtx.moveTo(s.pts[0].x * scale, s.pts[0].y * scale);
+        for (let i = 1; i < s.pts.length - 1; i++) {
+          const midX = ((s.pts[i].x + s.pts[i + 1].x) / 2) * scale;
+          const midY = ((s.pts[i].y + s.pts[i + 1].y) / 2) * scale;
+          targetCtx.quadraticCurveTo(s.pts[i].x * scale, s.pts[i].y * scale, midX, midY);
+        }
+        const last = s.pts[s.pts.length - 1];
+        targetCtx.lineTo(last.x * scale, last.y * scale);
+        targetCtx.stroke();
       }
     };
 
@@ -252,31 +338,131 @@
       const rect = khataCanvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(300, Math.round(rect.width));
-      const h = Math.max(240, Math.round(rect.height));
+      const h = Math.max(250, Math.round(rect.height));
       if (khataCanvas.width !== w * dpr || khataCanvas.height !== h * dpr) {
         khataCanvas.width = w * dpr;
         khataCanvas.height = h * dpr;
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       drawKhataBg(w, h);
+      renderStrokes(ctx, celebrating ? '#16a34a' : '#111827', 1);
+    };
 
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = '#111827';
-      for (const s of strokes) {
-        if (s.pts.length < 2) continue;
-        ctx.lineWidth = s.w;
-        ctx.beginPath();
-        ctx.moveTo(s.pts[0].x, s.pts[0].y);
-        for (let i = 1; i < s.pts.length - 1; i++) {
-          const midX = (s.pts[i].x + s.pts[i + 1].x) / 2;
-          const midY = (s.pts[i].y + s.pts[i + 1].y) / 2;
-          ctx.quadraticCurveTo(s.pts[i].x, s.pts[i].y, midX, midY);
-        }
-        const last = s.pts[s.pts.length - 1];
-        ctx.lineTo(last.x, last.y);
-        ctx.stroke();
+    // Pixel-accurate forgiving trace scorer (runs offscreen at compact 260px width for speed)
+    const evaluateTrace = () => {
+      const g = currentGuide();
+      if (!g || celebrating || !strokes.length) return;
+
+      const rect = khataCanvas.getBoundingClientRect();
+      const w = Math.max(300, Math.round(rect.width));
+      const h = Math.max(250, Math.round(rect.height));
+      const sw = 240;
+      const scale = sw / w;
+      const sh = Math.round(h * scale);
+
+      const mk = () => { const c = document.createElement('canvas'); c.width = sw; c.height = sh; return c; };
+      const cTarget = mk(), cHalo = mk(), cUser = mk(), cUserWide = mk();
+      const tCtx = cTarget.getContext('2d'), hCtx = cHalo.getContext('2d'), uCtx = cUser.getContext('2d'), uwCtx = cUserWide.getContext('2d');
+
+      tCtx.scale(scale, scale); drawGuideText(tCtx, g, w, h, '#000', 0);
+      hCtx.scale(scale, scale); drawGuideText(hCtx, g, w, h, '#000', 28);
+      renderStrokes(uCtx, '#000', scale);
+      renderStrokes(uwCtx, '#000', scale * 2.1);
+
+      const td = tCtx.getImageData(0, 0, sw, sh).data;
+      const hd = hCtx.getImageData(0, 0, sw, sh).data;
+      const ud = uCtx.getImageData(0, 0, sw, sh).data;
+      const uwd = uwCtx.getImageData(0, 0, sw, sh).data;
+
+      let targetPx = 0, coveredPx = 0, userPx = 0, onHaloPx = 0;
+      for (let i = 3; i < td.length; i += 4) {
+        const isT = td[i] > 40;
+        const isH = hd[i] > 30;
+        const isU = ud[i] > 40;
+        const isUW = uwd[i] > 40;
+        if (isT) { targetPx++; if (isUW) coveredPx++; }
+        if (isU) { userPx++; if (isH) onHaloPx++; }
       }
+      if (targetPx < 15 || userPx < 10) return;
+
+      const coverage = coveredPx / targetPx;
+      const precision = onHaloPx / userPx;
+      const pct = Math.min(100, Math.round((coverage * 0.65 + precision * 0.35) * 100));
+
+      if (matchFill) {
+        matchFill.style.width = `${pct}%`;
+        matchFill.classList.toggle('pass', coverage >= 0.44 && precision >= 0.36);
+      }
+      if (matchStatus) {
+        matchStatus.textContent = isBnUi()
+          ? `ট্রেস অগ্রগতি: ${toBn(pct)}% · আরও একটু পূর্ণ করুন`
+          : `Trace progress: ${pct}% · Keep tracing`;
+      }
+
+      if (coverage >= 0.44 && precision >= 0.36) {
+        completeLetter(pct);
+      }
+    };
+
+    const completeLetter = (pct) => {
+      const g = currentGuide();
+      celebrating = true;
+      redrawKhata();
+      wrapEl?.classList.add('success');
+      const earned = pct >= 80 ? 20 : pct >= 65 ? 15 : 10;
+      points += earned;
+      doneCount++;
+      streak++;
+      completedSet.add(`${cat}:${deckIdx}`);
+      updateScoreUI();
+      playClick(true);
+
+      if (toastEl) {
+        toastEl.textContent = isBnUi() ? `✓ দারুণ! +${toBn(earned)} পয়েন্ট` : `✓ Great! +${earned} pts`;
+        toastEl.hidden = false;
+      }
+      if (matchStatus) {
+        matchStatus.textContent = isBnUi() ? `✓ চমৎকার হয়েছে! পরের বর্ণ আসছে...` : `✓ Nicely traced! Loading next...`;
+      }
+
+      // Capture green snapshot thumbnail into the side Completed shelf
+      if (shelfList) {
+        if (shelfEmpty) shelfEmpty.hidden = true;
+        const card = document.createElement('div');
+        card.className = 'khata-done-card';
+        const img = document.createElement('img');
+        img.src = khataCanvas.toDataURL('image/png');
+        img.alt = g;
+        const meta = document.createElement('div');
+        meta.className = 'khata-done-meta';
+        meta.innerHTML = `<span>✓ ${g}</span><span>+${kFmt(earned)}</span>`;
+        card.appendChild(img);
+        card.appendChild(meta);
+        shelfList.prepend(card);
+      }
+
+      renderQueue();
+      setTimeout(() => {
+        const list = DECKS[cat] || [''];
+        deckIdx = (deckIdx + 1) % list.length;
+        resetForLetter();
+      }, 950);
+    };
+
+    const resetForLetter = () => {
+      celebrating = false;
+      strokes = [];
+      wrapEl?.classList.remove('success');
+      if (toastEl) toastEl.hidden = true;
+      if (matchFill) { matchFill.style.width = '0%'; matchFill.classList.remove('pass'); }
+      if (matchStatus) {
+        const g = currentGuide();
+        matchStatus.textContent = g
+          ? (isBnUi() ? `ধূসর "${g}"-এর ওপর সুন্দর করে ট্রেস করুন` : `Trace neatly over "${g}"`)
+          : (isBnUi() ? 'মুক্তভাবে খাতায় লিখুন' : 'Freehand writing pad');
+      }
+      renderQueue();
+      redrawKhata();
     };
 
     const getPt = (e) => {
@@ -285,7 +471,9 @@
     };
 
     khataCanvas.addEventListener('pointerdown', (e) => {
+      if (celebrating) return;
       e.preventDefault();
+      warmAudio();
       khataCanvas.setPointerCapture?.(e.pointerId);
       drawing = true;
       const p = getPt(e);
@@ -295,46 +483,60 @@
     });
 
     khataCanvas.addEventListener('pointermove', (e) => {
-      if (!drawing || !currentStroke) return;
+      if (!drawing || !currentStroke || celebrating) return;
       e.preventDefault();
       currentStroke.pts.push(getPt(e));
       redrawKhata();
     });
 
-    const endDraw = () => { drawing = false; currentStroke = null; };
+    const endDraw = () => {
+      if (!drawing) return;
+      drawing = false;
+      currentStroke = null;
+      evaluateTrace();
+    };
     khataCanvas.addEventListener('pointerup', endDraw);
     khataCanvas.addEventListener('pointercancel', endDraw);
 
-    document.querySelectorAll('[data-khata-guide]').forEach((btn) => {
+    document.querySelectorAll('[data-khata-cat]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('[data-khata-guide]').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('[data-khata-cat]').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
-        guideText = btn.dataset.khataGuide || '';
-        strokes = [];
-        redrawKhata();
+        cat = btn.dataset.khataCat || 'mix';
+        deckIdx = 0;
+        resetForLetter();
       });
     });
 
     document.getElementById('khataPenSize')?.addEventListener('change', (e) => {
-      penWidth = Math.max(2, Math.min(12, +e.target.value || 5));
+      penWidth = Math.max(3, Math.min(16, +e.target.value || 8));
     });
     document.getElementById('khataUndoBtn')?.addEventListener('click', () => {
+      if (celebrating) return;
       strokes.pop();
       redrawKhata();
     });
     document.getElementById('khataClearBtn')?.addEventListener('click', () => {
+      if (celebrating) return;
       strokes = [];
+      if (matchFill) matchFill.style.width = '0%';
       redrawKhata();
+    });
+    document.getElementById('khataNextBtn')?.addEventListener('click', () => {
+      const list = DECKS[cat] || [''];
+      deckIdx = (deckIdx + 1) % list.length;
+      resetForLetter();
     });
     document.getElementById('khataSaveBtn')?.addEventListener('click', () => {
       const a = document.createElement('a');
-      a.download = 'facebookedu-handwriting-practice.png';
+      a.download = `facebookedu-practice-${currentGuide() || 'khata'}.png`;
       a.href = khataCanvas.toDataURL('image/png');
       a.click();
     });
 
     window.addEventListener('resize', redrawKhata);
-    redrawKhata();
+    updateScoreUI();
+    resetForLetter();
   }
 
   // 4. Abacus Lab 4-Mode View Switcher (Both / Soroban / Hand / Video) & Video Playlist
@@ -382,7 +584,7 @@
     document.querySelectorAll('[data-ab-bn][data-ab-en]').forEach((el) => {
       el.textContent = abLang === 'bn' ? el.dataset.abBn : el.dataset.abEn;
     });
-    document.querySelectorAll('.rod-lbl[data-bn], .finger-rack [data-bn]').forEach((el) => {
+    document.querySelectorAll('.rod-lbl[data-bn], .real-hand-svg [data-bn]').forEach((el) => {
       el.textContent = abLang === 'bn' ? el.dataset.bn : el.dataset.en;
     });
     const ruleHint = document.getElementById('sorobanRuleHint');

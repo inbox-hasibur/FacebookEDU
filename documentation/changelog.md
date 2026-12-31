@@ -2,6 +2,15 @@
 
 All notable incremental changes across sprints are tracked in this file.
 
+## [Smart Practice Pad, New Logo & Anatomical Hands] — 2026-12-31
+### Added & Improved
+- **Smart Gamified Handwriting Practice Pad (`index.php`, `assets/js/app.js`, `assets/css/style.css`):** Added language category sorting (`Mix`, `বাংলা`, `English`, `আরবি`, `সংখ্যা`, `ফাঁকা খাতা`), live top upcoming letter queue, pixel-based trace accuracy bar, green completion animation + chime + points/streak (`⭐ পয়েন্ট`, `✓ সম্পন্ন`, `🔥 স্ট্রিক`), completed green snapshot side shelf, and automatic advancement to the next letter.
+- **Custom `অ + Pen Nib` Square Logo (`assets/images/logo.png`, `favicon.png`):** Processed clean transparent-outside rounded square logo & favicon across all pages with cache-busting `?v=6`.
+- **Anatomical Human Hand Abacus (`abacus.php`, `assets/css/style.css`):** Replaced abstract bars with realistic anatomical Left & Right SVG hands showing naturally angled extended fingers (with FB Blue value badges) and curled folded fingers resting on the palm.
+- **Expanded Blog & Video Library (`includes/db.php`):** Added 6 essential bilingual starter guides & free video posts (auto-seeding missing slugs safely on live MySQL & local SQLite) covering Handwriting, Drawing, and Abacus.
+
+---
+
 ## [Final Release — FB Blue Brand, Blog/Video CMS & Dashboard Redesign] — 2026-12-31
 ### Added & Changed
 - **Custom Logo & Facebook Blue Theme (`assets/images/logo.png`, `favicon.png`, `assets/css/style.css`):** Processed transparent rounded-square custom logo & favicon and updated the 2-color design system to clean monochrome + Facebook Blue (`#1877F2` / `#084691`).
